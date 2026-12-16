@@ -1,5 +1,6 @@
 # Builds Windows and macOS packages when a version tag (v*) is pushed and attaches them
-# to a draft GitHub release. The macOS build is unsigned (see README: first launch).
+# to a GitHub release. The release is created once up front, so the two build jobs only
+# upload to it and never race to create it. macOS builds are ad-hoc signed (not notarized).
 name: release
 on:
   push:
@@ -7,8 +8,16 @@ on:
 permissions:
   contents: write
 jobs:
+  create-release:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "${GITHUB_REF_NAME#v}" --generate-notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   build:
+    needs: create-release
     strategy:
+      fail-fast: false
       matrix:
         os: [windows-latest, macos-latest]
     runs-on: ${{ matrix.os }}
