@@ -1,6 +1,6 @@
 {
   "name": "petpeek",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Tiny pets that live on your desktop: stack them, fling them, slingshot them. Windows and macOS.",
   "main": "main.js",
   "private": true,
@@ -70,7 +70,8 @@
       "category": "public.app-category.entertainment",
       "extendInfo": {
         "LSUIElement": true
-      }
+      },
+      "artifactName": "PetPeek-mac-${arch}.${ext}"
     },
     "publish": [
       {
@@ -79,7 +80,18 @@
         "repo": "petpeek",
         "releaseType": "release"
       }
-    ]
+    ],
+    "nsis": {
+      "artifactName": "PetPeek-Setup.${ext}",
+      "oneClick": true,
+      "perMachine": false
+    },
+    "portable": {
+      "artifactName": "PetPeek-Portable.${ext}"
+    },
+    "dmg": {
+      "artifactName": "PetPeek-mac-${arch}.${ext}"
+    }
   },
   "homepage": "https://sneakytran.github.io/petpeek/",
   "productName": "PetPeek"
