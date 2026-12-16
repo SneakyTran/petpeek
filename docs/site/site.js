@@ -1,4 +1,4 @@
-// Desktop cats landing page. Renders the real pet art from assets.js / species.js as paper stickers,
+// PetPeek landing page. Renders the real pet art from assets.js / species.js as paper stickers,
 // makes their eyes follow the pointer, blinks them, and lets you hop the hero kittens.
 (() => {
   'use strict';
@@ -89,10 +89,17 @@
       const g = RIG[p.kind], r = p.svg.getBoundingClientRect();
       if (!r.width) continue;
       const ex = r.left + g.eye[0] / 120 * r.width, ey = r.top + g.eye[1] / g.vh * r.height;
-      const dx = mx - ex, dy = my - ey, d = Math.hypot(dx, dy) || 1, f = Math.min(1, d / Math.max(90, r.width * 1.4));
-      const tx = dx / d * f * g.reach[0], ty = dy / d * f * g.reach[1];
+      // gaze: a fixed direction (ambient poses), a point to watch (slingshot), or the pointer
+      let tx, ty;
+      if (p.gazeDir) { tx = p.gazeDir[0] * g.reach[0]; ty = p.gazeDir[1] * g.reach[1]; }
+      else {
+        const lx = p.look ? p.look.x : mx, lyy = p.look ? p.look.y : my;
+        const dx = lx - ex, dy = lyy - ey, d = Math.hypot(dx, dy) || 1, f = Math.min(1, d / Math.max(90, r.width * 1.4));
+        tx = dx / d * f * g.reach[0]; ty = dy / d * f * g.reach[1];
+      }
+      const ease = p.snap ? 0.6 : 0.22;
       if (Math.abs(tx - p.tx) > 0.02 || Math.abs(ty - p.ty) > 0.02) {
-        p.tx += (tx - p.tx) * 0.22; p.ty += (ty - p.ty) * 0.22;
+        p.tx += (tx - p.tx) * ease; p.ty += (ty - p.ty) * ease;
         const tr = `translate(${p.tx.toFixed(2)} ${p.ty.toFixed(2)})`;
         p.pl.setAttribute('transform', tr); p.pr.setAttribute('transform', tr);
       }
@@ -158,7 +165,7 @@
 
     const bigSet = pick('ginger', 'cat');
     const bx = 352, by = FLOOR - 158 * K;
-    makePet(scene, bigSet, 'big', BW, `left:${bx}px;top:${by.toFixed(1)}px`);
+    const big = makePet(scene, bigSet, 'big', BW, `left:${bx}px;top:${by.toFixed(1)}px`);
 
     const kittens = [];
     const addKit = (set, x, y, label) => {
@@ -177,7 +184,7 @@
       stack.push(addKit(s, bx + 32 * K, by + 12 * K - (i + 1) * 44 * K - 8 * K, `${s.name} kitten on the stack`));
     });
     stack.forEach((p) => { p.stack = stack; });
-    if (cab) addKit(pick('fox', 'fox'), cab.cx - KW / 2, kitTop(cab.surface), 'Fox on the cabinet');
+    const fox = cab && addKit(pick('fox', 'fox'), cab.cx - KW / 2, kitTop(cab.surface), 'Fox on the cabinet');
     if (table) addKit(pick('siamese', 'cat'), table.cx - KW / 2, kitTop(table.surface), 'Siamese kitten on the table');
     addKit(pick('capybara', 'capybara'), 268, kitTop(FLOOR), 'Capybara on the floor');
 
@@ -186,17 +193,19 @@
     if ('ResizeObserver' in window) new ResizeObserver(fit).observe(screen); else addEventListener('resize', fit);
 
     // hop: squash, stretch up, land, squash, settle. Kittens riding on top come along.
-    const HOP = 680;
-    function hop(p) {
+    const HOP = 760;
+    function hop(p, height = 64) {
       if (p.hopping) return;
       const riders = p.stack ? p.stack.slice(p.stack.indexOf(p) + 1) : [];
-      const H = reduce ? -12 : -64;
+      const H = reduce ? -12 : -height;
+      // squash → stretch up → contact → pancake → little rebound → settle
       const body = [
         { transform: 'translateY(0) scale(1,1)' },
-        { transform: 'translateY(0) scale(1.2,.78)', offset: 0.16, easing: 'cubic-bezier(.2,.75,.4,1)' },
-        { transform: `translateY(${H}px) scale(.88,1.14)`, offset: 0.46, easing: 'cubic-bezier(.6,0,.85,.45)' },
-        { transform: 'translateY(0) scale(.94,1.06)', offset: 0.72 },
-        { transform: 'translateY(0) scale(1.16,.84)', offset: 0.82 },
+        { transform: 'translateY(0) scale(1.2,.78)', offset: 0.15, easing: 'cubic-bezier(.2,.75,.4,1)' },
+        { transform: `translateY(${H}px) scale(.88,1.14)`, offset: 0.44, easing: 'cubic-bezier(.6,0,.85,.45)' },
+        { transform: 'translateY(0) scale(.95,1.05)', offset: 0.68 },
+        { transform: 'translateY(0) scale(1.32,.66)', offset: 0.77 },
+        { transform: 'translateY(0) scale(.94,1.07)', offset: 0.89 },
         { transform: 'translateY(0) scale(1,1)' },
       ];
       const ride = (n) => [
@@ -231,6 +240,359 @@
     for (const p of kittens) {
       p.el.addEventListener('click', () => hop(p));
       p.el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); hop(p); } });
+    }
+
+    // ambient life: random slime hops, the big cat glancing between poses, the fox side-eyeing
+    if (!reduce) {
+      let heroOn = true;
+      if (io) new IntersectionObserver((es) => { heroOn = es[0].isIntersecting; }).observe(screen);
+      const later = (fn, min, max) => setTimeout(fn, min + Math.random() * (max - min));
+      const hoppers = kittens.filter((k) => k !== fox && (!k.stack || k === stack[stack.length - 1]));
+      (function ambientHop() {
+        if (heroOn && !document.hidden) {
+          const k = hoppers[Math.floor(Math.random() * hoppers.length)];
+          hop(k, 34 + Math.random() * 30);
+        }
+        later(ambientHop, 1800, 4200);
+      })();
+      // big cat: cursor → up at the stack → sideways → cursor ...
+      const POSES = [null, [0, -1], [-1, 0.15], [1, 0.15], null, [0.35, -0.95], null];
+      (function glance() {
+        if (heroOn) {
+          const g = POSES[Math.floor(Math.random() * POSES.length)];
+          big.gazeDir = g; big.snap = !!g;
+        }
+        later(glance, 1300, 3200);
+      })();
+      // fox on the cabinet: suspicious half-lidded side-eye, left... right... then back to you
+      if (fox) {
+        let n = 0;
+        (function sideEye() {
+          n = (n + 1) % 6;
+          if (n >= 4) { fox.gazeDir = null; fox.squint = 0; fox.snap = false; }
+          else { fox.gazeDir = [n % 2 ? -1 : 1, 0.1]; fox.squint = 0.42; fox.snap = true; }
+          later(sideEye, n >= 4 ? 1800 : 900, n >= 4 ? 3000 : 1300);
+        })();
+      }
+    }
+  }
+
+  // ---------- slingshot demo: one deterministic timeline, seekable with ?t=<seconds> ----------
+  const stageEl = $('#sling-stage'), stagePaper = $('#sling-paper');
+  if (stageEl && stagePaper) {
+    const W = 720, GROUND = 330, K = 1.1, KW = 64 * K, KFOOT = 52 * K, BW = 128 * K, BFOOT = 158 * K;
+    const L = 7.6; // loop length in seconds
+    const qs = new URLSearchParams(location.search);
+    const seek = qs.has('t') ? (parseFloat(qs.get('t')) || 0) : null;
+
+    // backdrop: hills, a paper ground strip and bunting
+    let bunting = '';
+    const BC = ['#E0893A', '#E8B04B', '#6FA3C8', '#7DAE5E', '#EDB9B2'];
+    for (let i = 0, x = 14; x < W - 10; i++, x += 38) {
+      const y = 10 + 18 * Math.sin(Math.PI * x / W), y2 = 10 + 18 * Math.sin(Math.PI * (x + 30) / W);
+      bunting += `<path d="M${x} ${y.toFixed(1)}L${x + 30} ${y2.toFixed(1)}L${x + 15} ${((y + y2) / 2 + 26).toFixed(1)}Z" fill="${BC[i % BC.length]}"/>`;
+    }
+    stageEl.insertAdjacentHTML('beforeend', `
+      <svg class="wall" width="720" height="380" viewBox="0 0 720 380" aria-hidden="true" focusable="false">
+        <g filter="url(#layer)">
+          <path d="M0 230C110 170 200 200 300 214S470 150 580 176S690 168 720 180V380H0Z" fill="#B8D3C4"/>
+          <path d="M0 276C130 246 230 268 340 260S540 228 720 250V380H0Z" fill="#97BC9F"/>
+          <path d="M0 324C120 318 260 326 380 321S600 314 720 322V380H0Z" fill="#DCC096"/>
+        </g>
+        <path d="M0 10Q360 46 720 10" fill="none" stroke="#7A6248" stroke-width="1.5"/>
+        <g filter="url(#layer)">${bunting}</g>
+      </svg>`);
+
+    const sling = document.createElement('div');
+    sling.className = 'sling';
+    sling.innerHTML = `<svg width="100" height="130" viewBox="0 0 100 130" aria-hidden="true" focusable="false"><g filter="url(#sticker)">
+      <path d="M50 72L14 16M50 72L86 16" stroke="#9A6A3E" stroke-width="14" stroke-linecap="round" fill="none"/>
+      <path d="M48 69L15 19M52 69L85 19" stroke="#C08A55" stroke-width="4.5" stroke-linecap="round" fill="none"/>
+      <rect x="41" y="62" width="18" height="68" rx="6" fill="#9A6A3E"/><rect x="44" y="68" width="5" height="58" rx="2" fill="#C08A55"/>
+      <path d="M41 92h18M41 99h18M41 106h18" stroke="#6E4A2A" stroke-width="3"/></g></svg>`;
+    const div = (cls, html = '') => { const d = document.createElement('div'); d.className = cls; d.innerHTML = html; return d; };
+    const bandBack = div('bandstrip'), bandFront = div('bandstrip front'), pouch = div('pouch');
+    const trail = div('trail'), puff = div('puff');
+    const DASHES = 18;
+    for (let i = 0; i < DASHES; i++) trail.append(div('dash'));
+    for (let i = 0; i < 9; i++) puff.append(document.createElement('i'));
+
+    stageEl.append(sling, bandBack);
+    const bigP = makePet(stageEl, pick('tuxedo', 'cat'), 'big', BW, 'left:0;top:0');
+    const stackP = ['ginger', 'snow', 'siamese'].map((id) => makePet(stageEl, pick(id, 'cat'), 'small', KW, 'left:0;top:0'));
+    stageEl.append(trail);
+    const proj = makePet(stageEl, pick('tabby', 'cat'), 'small', KW, 'left:0;top:0', 'proj');
+    stageEl.append(bandFront, pouch, puff);
+    const kits = [proj, ...stackP];
+    for (const p of kits) { p.foot = KFOOT; p.el.style.transformOrigin = '50% 58%'; p.stars = div('stars', SPARK(4, 10, 0) + SPARK(22, 0, -0.25) + SPARK(40, 12, -0.5)); stageEl.append(p.stars); }
+    bigP.foot = BFOOT;
+
+    // geometry (stage units; points are a pet's feet)
+    const S = { x: 50, y: GROUND }, R = { x: 150, y: 252 }, PULL = { x: 82, y: 284 };
+    const T1 = { x: 114, y: 216 }, T2 = { x: 186, y: 216 }, POUCH_DY = -14;
+    const CX = 500, BIGTOP = GROUND - 146 * K;
+    const FEET = [0, 1, 2].map((i) => ({ x: CX, y: BIGTOP - i * 44 * K }));
+    const I0 = { x: 452, y: 128 }, G = { x: 300, y: GROUND };
+    const TUMBLE = [
+      { t0: 3.12, t1: 3.82, to: { x: 382, y: GROUND }, h: 45, rot: -360 },
+      { t0: 3.05, t1: 3.85, to: { x: 608, y: GROUND }, h: 60, rot: 360 },
+      { t0: 3.08, t1: 3.95, to: { x: 678, y: GROUND }, h: 85, rot: 360 },
+    ];
+    const BACK = [[5.8, 6.35], [6.3, 6.88], [6.83, 7.4]];
+    const DIZZY_END = 5.65;
+
+    const clamp01 = (v) => (v < 0 ? 0 : v > 1 ? 1 : v);
+    const lerp = (a, b, u) => a + (b - a) * u;
+    const easeInOut = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+    const easeOut = (u) => 1 - Math.pow(1 - u, 3);
+    const backOut = (u) => 1 + 2.7 * Math.pow(u - 1, 3) + 1.7 * Math.pow(u - 1, 2);
+    const arc = (a, b, h, u) => ({ x: lerp(a.x, b.x, u), y: lerp(a.y, b.y, u) - 4 * h * u * (1 - u) });
+    const at = (p, extra) => Object.assign({ x: p.x, y: p.y }, extra);
+    // slime hop between two foot points: squash, arc with stretch, pancake landing
+    function hopPose(ph, t0, t1, a, b, h) {
+      if (ph < t0 || ph > t1) return null;
+      const pre = 0.1, land = 0.16;
+      if (ph < t0 + pre) { const k = Math.sin(Math.PI / 2 * (ph - t0) / pre); return at(a, { sx: 1 + 0.2 * k, sy: 1 - 0.22 * k }); }
+      if (ph > t1 - land) { const s = Math.sin(Math.PI * (ph - (t1 - land)) / land); return at(b, { sx: 1 + 0.3 * s, sy: 1 - 0.34 * s }); }
+      const u = (ph - t0 - pre) / (t1 - t0 - pre - land), st = 1 - u;
+      return Object.assign(arc(a, b, h, u), { sx: 1 - 0.12 * st, sy: 1 + 0.14 * st, squint: 0.5 });
+    }
+    const pancake = (ph, t0, p) => { const s = Math.sin(Math.PI * clamp01((ph - t0) / 0.16)); return at(p, { sx: 1 + 0.3 * s, sy: 1 - 0.34 * s }); };
+
+    let ph = 0, total = 0, mode = 'auto', I = { ...I0 }, userTrail = null, fly = null, ret = null, drag = null;
+
+    function projPose(t) {
+      let q;
+      if (t < 0.5) return at(S);
+      if ((q = hopPose(t, 0.5, 1.2, S, R, 70))) return q;
+      if (t < 1.4) return at(R);
+      if (t < 2.25) {
+        const u = easeInOut((t - 1.4) / 0.85), tr = t > 2.0 ? Math.sin(t * 95) * 1.3 : 0;
+        return { x: lerp(R.x, PULL.x, u) + tr, y: lerp(R.y, PULL.y, u), sx: 1 + 0.14 * u, sy: 1 - 0.16 * u, squint: u, rot: -8 * u };
+      }
+      if (t < 3.05) { const u = (t - 2.25) / 0.8; return Object.assign(arc(PULL, I, 120, u), { rot: 720 * u, sx: 0.92, sy: 1.1, squint: 0.35 }); }
+      if (t < 3.75) { const u = (t - 3.05) / 0.7; return Object.assign(arc(I, G, 40, u), { rot: 720 + 360 * easeOut(u), squint: u < 0.35 ? 1 : 0 }); }
+      if (t < 3.91) return pancake(t, 3.75, G);
+      if (t < 5.9) return at(G, { dizzy: t < DIZZY_END });
+      if ((q = hopPose(t, 5.9, 6.55, G, S, 50))) return q;
+      return at(S);
+    }
+    function kitPose(i, t) {
+      const T = TUMBLE[i], F = FEET[i];
+      if (t < T.t0) return at(F, { squint: t > 2.9 ? 0 : undefined });
+      if (t < T.t1) { const u = (t - T.t0) / (T.t1 - T.t0); return Object.assign(arc(F, T.to, T.h, u), { rot: T.rot * u, squint: 0.85 }); }
+      if (t < T.t1 + 0.16) return pancake(t, T.t1, T.to);
+      const [b0, b1] = BACK[i];
+      if (t < b0) return at(T.to, { dizzy: t < DIZZY_END });
+      return hopPose(t, b0, b1, T.to, F, 70) || at(F);
+    }
+
+    let scale = 1, rect = null;
+    const toClient = (p) => ({ x: rect.left + p.x * scale, y: rect.top + p.y * scale });
+    function place(p, q) {
+      const x = q.x - p.w / 2, y = q.y - p.foot;
+      p.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px)${q.rot ? ` rotate(${q.rot.toFixed(1)}deg)` : ''}`;
+      const sx = q.sx || 1, sy = q.sy || 1;
+      p.sq.style.transform = sx === 1 && sy === 1 ? '' : `scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+      p.squint = q.squint || 0;
+      const dz = !!q.dizzy;
+      if (p.stars) {
+        if (p.dzOn !== dz) {
+          p.dzOn = dz;
+          if (p.eyes) p.eyes.style.display = dz ? 'none' : '';
+          if (p.dz) p.dz.style.display = dz ? '' : 'none';
+          p.stars.style.opacity = dz ? 1 : 0;
+        }
+        if (dz) p.stars.style.transform = `translate(${(q.x - 30).toFixed(1)}px,${(q.y - p.foot - 20).toFixed(1)}px)`;
+      }
+    }
+    function band(el, T, Q) {
+      const dx = Q.x - T.x, dy = Q.y - T.y, len = Math.hypot(dx, dy), a = Math.atan2(dy, dx) * 180 / Math.PI;
+      el.style.transform = `translate(${T.x}px,${T.y - 3.5}px) rotate(${a.toFixed(2)}deg) scaleX(${len.toFixed(1)})`;
+    }
+    function dashes(pts, fade) {
+      const els = trail.children;
+      for (let i = 0; i < DASHES; i++) {
+        const p = pts[i], el = els[i];
+        if (!p || fade <= 0) { el.style.opacity = 0; continue; }
+        el.style.opacity = fade.toFixed(2);
+        el.style.transform = `translate(${(p.x - 6).toFixed(1)}px,${(p.y - 2).toFixed(1)}px) rotate(${p.a.toFixed(1)}deg)`;
+      }
+    }
+    const sample = (list) => {
+      const out = [];
+      if (!list || list.length < 2) return out;
+      for (let i = 0; i < DASHES; i++) {
+        const j = Math.min(list.length - 2, Math.floor(i / DASHES * (list.length - 1)));
+        const a = list[j], b = list[j + 1];
+        out.push({ x: a.x, y: a.y, a: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI });
+      }
+      return out;
+    };
+
+    function render() {
+      rect = stageEl.getBoundingClientRect();
+      const live = mode === 'auto';
+      const t = live ? ph : 1.3; // while the user plays, the tower waits
+      // slingshot pops in on the first loop
+      const pop = total < 0.45 ? backOut(clamp01(total / 0.45)) : 1;
+      sling.style.transform = `translate(100px,200px)${pop !== 1 ? ` scale(${pop.toFixed(3)})` : ''}`;
+
+      // the launched kitten
+      let q;
+      if (mode === 'drag') { const v = Math.hypot(drag.pos.x - R.x, drag.pos.y - R.y) / 100; q = at(drag.pos, { sx: 1 + 0.16 * v, sy: 1 - 0.18 * v, squint: 0.9 }); }
+      else if (mode === 'fly') q = at(fly.pos, { rot: fly.rot, sx: 0.92, sy: 1.1, squint: 0.35 });
+      else if (mode === 'return') q = hopPose(ret.t, 0, 0.65, ret.from, S, 50) || at(S);
+      else q = projPose(t);
+      place(proj, q);
+      const projCenter = { x: q.x, y: q.y - 24 };
+
+      // pouch + bands
+      let Q;
+      if (mode === 'drag') Q = { x: drag.pos.x, y: drag.pos.y + POUCH_DY };
+      else if (mode === 'fly') { const k = Math.exp(-7 * fly.t) * Math.cos(22 * fly.t); Q = { x: R.x + (fly.from.x - R.x) * k, y: R.y + POUCH_DY + (fly.from.y - R.y) * k }; }
+      else if (live && t >= 1.2 && t < 2.25) Q = { x: q.x, y: q.y + POUCH_DY };
+      else if (live && t >= 2.25 && t < 3.2) { const u = t - 2.25, k = Math.exp(-7 * u) * Math.cos(22 * u); Q = { x: R.x + (PULL.x - R.x) * k, y: R.y + POUCH_DY + (PULL.y - R.y) * k }; }
+      else Q = { x: R.x, y: R.y + POUCH_DY };
+      band(bandBack, T1, Q); band(bandFront, T2, Q);
+      pouch.style.transform = `translate(${(Q.x - 15).toFixed(1)}px,${(Q.y - 2).toFixed(1)}px)`;
+
+      // tower kittens
+      const kq = [0, 1, 2].map((i) => kitPose(i, t));
+      kq.forEach((k, i) => place(stackP[i], k));
+
+      // big cat: watches the shot, flinches on impact, then wide-eyed
+      let bq = at({ x: CX, y: GROUND });
+      bigP.gazeDir = null; bigP.look = null; bigP.snap = false;
+      if (t >= 3.05 && t < 3.45) { const k = clamp01((t - 3.05) / 0.12); bq = at(bq, { sx: 1 + 0.05 * Math.sin(Math.PI * k), sy: 1 - 0.07 * Math.sin(Math.PI * k), squint: 1 }); }
+      else if (t >= 3.45 && t < 4.0) { const k = (t - 3.45) / 0.55; bq = at(bq, { sx: 1 + 0.05 * Math.sin(Math.PI * k), sy: 1 + 0.05 * Math.sin(Math.PI * k) }); bigP.gazeDir = [0, -0.15]; bigP.snap = true; }
+      else if (t >= 4.0 && t < 5.8) { bigP.gazeDir = [Math.sin(t * 2.2) > 0 ? 1 : -1, 0.55]; bigP.snap = true; }
+      else if (mode !== 'auto' || (t >= 1.2 && t < 3.05)) bigP.look = toClient(projCenter);
+      place(bigP, bq);
+      // the tower watches the incoming kitten too
+      for (const p of stackP) p.look = (mode !== 'auto' || (t >= 1.2 && t < 3.05)) ? toClient(projCenter) : null;
+
+      // trail
+      if (mode === 'fly') dashes(sample(fly.trail), 1);
+      else if (live && t >= 2.25 && t < 3.95) {
+        const fade = t < 3.05 ? 1 : 1 - clamp01((t - 3.05) / 0.9);
+        let pts;
+        if (userTrail) pts = sample(userTrail);
+        else {
+          const uMax = clamp01((t - 2.25) / 0.8);
+          pts = [];
+          for (let i = 0; i < DASHES; i++) {
+            const u = i / DASHES;
+            if (u > uMax) break;
+            const a = arc(PULL, I, 120, u), b = arc(PULL, I, 120, u + 0.01);
+            pts.push({ x: a.x, y: a.y - 24, a: Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI });
+          }
+        }
+        dashes(pts, fade);
+      } else dashes([], 0);
+
+      // dust puff of paper circles
+      const pk = live ? (t - 3.05) / 0.7 : -1;
+      if (pk >= 0 && pk <= 1) {
+        const e = easeOut(pk), C = { x: I.x + 10, y: I.y - 26 };
+        [...puff.children].forEach((c, i) => {
+          const a = i / 9 * Math.PI * 2 + 0.4, r = 10 + (30 + (i % 3) * 10) * e;
+          c.style.opacity = (1 - Math.pow(pk, 1.6)).toFixed(2);
+          c.style.transform = `translate(${(C.x + Math.cos(a) * r - 12).toFixed(1)}px,${(C.y + Math.sin(a) * r * 0.8 - 12).toFixed(1)}px) scale(${(0.45 + 0.8 * e - (i % 2) * 0.2).toFixed(2)})`;
+        });
+      } else if (puff.dataset.on !== '0') [...puff.children].forEach((c) => { c.style.opacity = 0; });
+      puff.dataset.on = pk >= 0 && pk <= 1 ? '1' : '0';
+    }
+
+    function step(dt) {
+      if (mode === 'auto') {
+        ph += dt; total += dt;
+        if (ph >= L) { ph -= L; I = { ...I0 }; userTrail = null; }
+      } else if (mode === 'fly') {
+        fly.t += dt;
+        fly.vel.y += 900 * dt;
+        fly.pos.x += fly.vel.x * dt; fly.pos.y += fly.vel.y * dt;
+        fly.rot += 820 * dt * Math.sign(fly.vel.x || 1);
+        const lastP = fly.trail[fly.trail.length - 1], c = { x: fly.pos.x, y: fly.pos.y - 24 };
+        if (!lastP || Math.hypot(c.x - lastP.x, c.y - lastP.y) > 10) fly.trail.push(c);
+        const hitKit = FEET.some((F) => Math.hypot(c.x - F.x, c.y - (F.y - 24)) < 48);
+        const hitBig = c.x > CX - 62 && c.x < CX + 62 && c.y > BIGTOP && c.y < BIGTOP + 110;
+        if (hitKit || hitBig) { I = { x: fly.pos.x, y: fly.pos.y }; userTrail = fly.trail; mode = 'auto'; ph = 3.05; return; }
+        if ((fly.pos.y >= GROUND && fly.vel.y > 0) || fly.pos.x < -60 || fly.pos.x > W + 60) {
+          ret = { from: { x: Math.max(40, Math.min(W - 40, fly.pos.x)), y: GROUND }, t: 0 }; mode = 'return';
+        }
+      } else if (mode === 'return') {
+        ret.t += dt;
+        if (ret.t >= 0.65) { mode = 'auto'; ph = 0.3; }
+      }
+    }
+
+    const fit = () => { scale = stagePaper.clientWidth / W; stageEl.style.transform = `scale(${scale})`; render(); };
+    let running = false, last = 0, onScreen = false;
+    function tick(now) {
+      if (!running) return;
+      step(Math.min(0.05, (now - last) / 1000)); last = now;
+      render();
+      requestAnimationFrame(tick);
+    }
+    const startLoop = () => { if (running || reduce || seek !== null || !onScreen || document.hidden) return; running = true; last = performance.now(); requestAnimationFrame(tick); };
+    const stopLoop = () => { running = false; };
+    document.addEventListener('visibilitychange', () => (document.hidden ? stopLoop() : startLoop()));
+
+    if (seek !== null) { ph = ((seek % L) + L) % L; total = seek; }
+    else if (reduce) { ph = 4.4; total = 9; } // a still frame: the tower knocked over, dizzy stars
+    fit();
+    if ('ResizeObserver' in window) new ResizeObserver(fit).observe(stagePaper); else addEventListener('resize', fit);
+    if (io) new IntersectionObserver((es) => { onScreen = es[0].isIntersecting; onScreen ? startLoop() : stopLoop(); }).observe(stagePaper);
+    else { onScreen = true; startLoop(); }
+
+    const replay = $('#sling-replay'), hint = $('.stage-hint');
+    if (reduce) { if (replay) replay.hidden = true; if (hint) hint.hidden = true; }
+    else {
+      if (replay) replay.addEventListener('click', () => { mode = 'auto'; ph = 0; total = 0; I = { ...I0 }; userTrail = null; render(); startLoop(); });
+      // drag the kitten in the pouch to shoot it yourself
+      const stagePt = (e) => { const r = stageEl.getBoundingClientRect(), s = r.width / W; return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s }; };
+      proj.el.addEventListener('pointerdown', (e) => {
+        const busy = mode === 'fly' || (mode === 'auto' && ph >= 2.25 && ph < 7.0);
+        if (busy) return;
+        e.preventDefault();
+        proj.el.setPointerCapture(e.pointerId);
+        drag = { pos: { ...R }, start: stagePt(e) };
+        mode = 'drag';
+        render();
+      });
+      proj.el.addEventListener('pointermove', (e) => {
+        if (mode !== 'drag') return;
+        const p = stagePt(e);
+        let vx = p.x - drag.start.x, vy = p.y - drag.start.y;
+        const len = Math.hypot(vx, vy), max = 100;
+        if (len > max) { vx *= max / len; vy *= max / len; }
+        drag.pos = { x: R.x + vx, y: R.y + vy };
+        if (!running) render();
+      });
+      const release = () => {
+        if (mode !== 'drag') return;
+        const vx = drag.pos.x - R.x, vy = drag.pos.y - R.y;
+        if (Math.hypot(vx, vy) < 14) { mode = 'auto'; ph = 1.3; return; }
+        fly = { pos: { ...drag.pos }, from: { ...drag.pos }, vel: { x: -vx * 7.6, y: -vy * 7.6 }, rot: 0, t: 0, trail: [] };
+        mode = 'fly';
+        startLoop();
+      };
+      proj.el.addEventListener('pointerup', release);
+      proj.el.addEventListener('pointercancel', release);
+      proj.el.setAttribute('aria-hidden', 'true');
+    }
+    // ?debug: lets a test script drive the timeline without real frames (headless browsers don't paint)
+    if (qs.has('debug')) {
+      window.__sling = {
+        step(dt) { step(dt); render(); },
+        shoot(vx, vy) { fly = { pos: { x: R.x - vx, y: R.y - vy }, from: { x: R.x - vx, y: R.y - vy }, vel: { x: vx * 7.6, y: vy * 7.6 }, rot: 0, t: 0, trail: [] }; mode = 'fly'; },
+        state: () => ({ mode, ph: +ph.toFixed(2) }),
+      };
+    }
+    if (seek !== null) {
+      document.documentElement.dataset.stageTop = Math.round(stagePaper.getBoundingClientRect().top + scrollY);
+      document.documentElement.dataset.stageH = Math.round(stagePaper.getBoundingClientRect().height);
     }
   }
 

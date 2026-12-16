@@ -1,4 +1,4 @@
-/* Desktop cats landing page: cut-paper style. Everything is CSS + inline SVG. */
+/* PetPeek landing page: cut-paper style. Everything is CSS + inline SVG. */
 :root {
   --cream: #F6EEDF;
   --cream-2: #FBF6EC;
@@ -344,4 +344,47 @@ h1 { font: 700 clamp(3.1rem, 6.4vw, 5.6rem)/.95 var(--hand); letter-spacing: -.0
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
   .hopper, .shadow-dot { animation: none; }
+}
+
+/* ---------- slingshot demo ---------- */
+.band-sky { background: #D6E5E3 var(--grain); }
+.band-sky .tear { color: #D6E5E3; }
+.stage-card { max-width: 980px; margin: 0 auto; transform: rotate(-.4deg); }
+.stage-card .tape-l { left: 7%; transform: rotate(-7deg); }
+.stage-card .tape-r { left: auto; right: 7%; transform: rotate(6deg); }
+.stage-paper { background-color: #F4ECDD; aspect-ratio: 720 / 380; overflow: hidden; }
+.stage-paper::after { opacity: .5; }
+.stage { position: absolute; left: 0; top: 0; width: 720px; height: 380px; transform-origin: 0 0; }
+.stage > * { position: absolute; left: 0; top: 0; }
+.stage .pet { will-change: transform; }
+.stage .pet svg { overflow: visible; }
+.sling { width: 100px; height: 130px; transform-origin: 50% 100%; }
+.bandstrip { width: 1px; height: 7px; background: #C9473D; transform-origin: 0 50%; }
+.bandstrip.front { background: #D9574B; }
+.pouch { width: 30px; height: 12px; border-radius: 6px 6px 9px 9px; background: #6E4A2A; box-shadow: 0 2px 0 rgba(0,0,0,.15); }
+.trail { width: 0; height: 0; }
+.trail .dash { position: absolute; left: 0; top: 0; width: 12px; height: 4px; border-radius: 2px; background: #FFFDF7; box-shadow: 0 1px 1px rgba(70, 45, 20, .28); opacity: 0; }
+.puff { width: 0; height: 0; z-index: 3; }
+.puff i { position: absolute; left: 0; top: 0; width: 24px; height: 24px; border-radius: 50%; background: #FFFDF7; box-shadow: 1px 2px 0 rgba(70, 45, 20, .16); opacity: 0; }
+.puff i:nth-child(3n) { background: #EFE2CA; }
+.stars { width: 60px; height: 30px; opacity: 0; pointer-events: none; z-index: 4; }
+.proj { cursor: grab; touch-action: none; }
+.proj:active { cursor: grabbing; }
+.stage-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 12px 22px; margin-top: 30px; }
+.stage-hint { margin: 0; font: 700 1.55rem/1.1 var(--hand); color: var(--ink); text-align: center; }
+
+/* ---------- light motion elsewhere ---------- */
+.ill .pet > .sq > svg { animation: bob 3.4s ease-in-out infinite; transform-origin: 50% 100%; }
+.ill .pet:nth-child(2n) > .sq > svg { animation-duration: 2.9s; animation-delay: -1.2s; }
+.ill .pet:nth-child(3n) > .sq > svg { animation-delay: -2.1s; }
+@keyframes bob { 0%, 100% { transform: translateY(0) scale(1, 1); } 50% { transform: translateY(-2.5px) scale(1.015, .985); } }
+.sticker:hover .art { animation: wiggle .55s ease-in-out; }
+@keyframes wiggle { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 55% { transform: rotate(3deg); } 80% { transform: rotate(-1.5deg); } }
+.peekers .pet { animation: peek 11s ease-in-out infinite; }
+.peekers .pet:nth-child(2) { animation-delay: -3.7s; }
+.peekers .pet:nth-child(3) { animation-delay: -7.4s; }
+@keyframes peek { 0%, 52% { transform: translateY(84px); } 58%, 86% { transform: translateY(0); } 62% { transform: translateY(6px); } 92%, 100% { transform: translateY(84px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .ill .pet > .sq > svg, .sticker:hover .art, .peekers .pet { animation: none !important; transform: none; }
 }
