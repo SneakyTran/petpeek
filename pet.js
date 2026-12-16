@@ -103,7 +103,7 @@ function makeCats() {
     const el = document.createElement('div');
     el.className = 'cat';
     el.innerHTML = `<div class="rot" style="width:${t.vw}px;height:${t.vh}px"><div class="sq" style="width:${t.vw}px;height:${t.vh}px;transform-origin:50% 100%">`
-      + `<svg viewBox="${t.head ? '0 0 120 100' : '0 0 120 150'}" width="${t.vw}" height="${t.vh}">${t.head ? window.ASSETS.smallHead(SET, id) : window.ASSETS.body(SET) + window.ASSETS.bigHead(SET, id)}</svg></div></div>`;
+      + `<svg style="overflow:visible" viewBox="${t.head ? '0 0 120 100' : '0 0 120 150'}" width="${t.vw}" height="${t.vh}">${t.head ? window.ASSETS.smallHead(SET, id) : window.ASSETS.body(SET) + window.ASSETS.bigHead(SET, id)}</svg></div></div>`;
     const stars = document.createElement('div');
     stars.className = 'stars';
     stars.innerHTML = SPARK(18, 10, 0) + SPARK(34, 0, -0.25) + SPARK(50, 12, -0.5);
@@ -119,6 +119,7 @@ function makeCats() {
       pose: 'center', poseUntil: 0, script: [], scriptT: 0, onHead: 0, closeAt: now + rnd(15, 30),
       el, stars, rotEl: el.querySelector('.rot'), sqEl: el.querySelector('.sq'), pl: el.querySelector('.pl'), pr: el.querySelector('.pr'),
       eyes: el.querySelector('.eyes'), dz: el.querySelector('.dz'), lidEl: el.querySelector('.lid'), face: el.querySelector('.face'), arcs: el.querySelector('.arcs'),
+      earL: el.querySelector('.earL'), earR: el.querySelector('.earR'), earA: [0, 0], turn: 0, headEl: el.querySelector('.head'), tilt: 0,
     });
   });
 }
@@ -339,7 +340,9 @@ function bigCat(c, now, dt) {
   const p = POSES[c.pose] || POSES.center;
   c.faceX = (c.faceX || 0) + ((p.face || 0) - (c.faceX || 0)) * k;
   c.faceS = (c.faceS || 1) + ((p.scale || 1) - (c.faceS || 1)) * k;
-  c.face.setAttribute('transform', `translate(${(60 + c.faceX).toFixed(2)} 62) scale(${c.faceS.toFixed(3)}) translate(-60 -62)`);
+  // a turned face is also squeezed sideways, like features on a sphere seen at an angle
+  c.turn = c.faceX / 13;
+  c.face.setAttribute('transform', `translate(${(60 + c.faceX).toFixed(2)} 62) scale(${(c.faceS * (1 - 0.12 * Math.abs(c.turn))).toFixed(3)} ${c.faceS.toFixed(3)}) translate(-60 -62)`);
 
   // quick blink (1 frame shut, 0.13 s hold), and now and then a contented 1.4 s close
   if (c.blinkT < 0 && !c.script.length) {
@@ -458,6 +461,35 @@ function behave(c, now, dt) {
   c.pr.setAttribute('transform', fit(gx * ax - conv, gy * ay));
   c.lidEl.setAttribute('cy', (c.lid[0] + (c.lid[1] - c.lid[0]) * lidAmount).toFixed(2));
   if (c.arcs) c.arcs.style.display = lidAmount >= 0.99 && !c.dizzy ? '' : 'none';
+  if (c.head) {
+    // kittens turn their face a little toward where they look
+    c.turn = gx * 0.5;
+    c.face.setAttribute('transform', `translate(${(60 + gx * 4).toFixed(2)} 58) scale(${(1 - 0.1 * Math.abs(c.turn)).toFixed(3)} 1) translate(-60 -58)`);
+  }
+  tiltEars(c, gy, dt);
+  tiltHead(c, gx, gy, dt);
+}
+
+// Looking diagonally tilts the whole head toward that side: down-left dips the left cheek,
+// up-left lifts it, like the head rolling on the neck.
+function tiltHead(c, gx, gy, dt) {
+  if (!c.headEl) return;
+  const target = Math.max(-10, Math.min(10, gx * gy * 18 + c.turn * 2));
+  c.tilt += (target - c.tilt) * Math.min(1, dt * 12);
+  c.headEl.setAttribute('transform', `rotate(${c.tilt.toFixed(2)} 60 ${c.head ? 84 : 92})`);
+}
+
+// Ears tilt like a 3D head: turning to one side folds the far ear down and out, looking up
+// spreads both ears sideways, and a dizzy cat lets them droop.
+function tiltEars(c, gy, dt) {
+  if (!c.earL) return;
+  const up = Math.max(0, -gy) * 32, droop = c.dizzy ? 28 : 0;
+  const target = [-(up + droop + Math.max(0, c.turn) * 55), up + droop + Math.max(0, -c.turn) * 55];
+  const k = Math.min(1, dt * 14);
+  [c.earL, c.earR].forEach((e, i) => {
+    c.earA[i] += (target[i] - c.earA[i]) * k;
+    e.setAttribute('transform', `rotate(${c.earA[i].toFixed(2)} ${e.dataset.px} ${e.dataset.py})`);
+  });
 }
 
 function render(now, dt) {
