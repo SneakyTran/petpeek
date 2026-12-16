@@ -503,7 +503,7 @@ function tiltHead(c, gx, gy, dt) {
 // Weights are blended, so the rest pose (all weights 0) is unchanged.
 // full: far ear on a fully turned head, down at eye level pointing straight out; hide: the near ear tucks away
 const EAR_KF = { up: [-3, 14, -10, 0.8, 1], far: [0, 6, -30, 1.05, 1.05], near: [3, 2, 6, 0.6, 1], droop: [-1, 8, -28, 0.95, 1],
-  full: [-6, 32, -72, 0.95, 0.95], hide: [4, 6, 0, 0.3, 0.3] };
+  full: [-6, 18, -66, 0.95, 0.95], hide: [4, 6, 0, 0.3, 0.3] };
 function tiltEars(c, gy, dt) {
   if (!c.earL) return;
   // a soft spring (slightly underdamped) so the ears settle with a small bounce instead of snapping
