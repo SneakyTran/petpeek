@@ -106,8 +106,8 @@ window.ASSETS = {
    "white": "#ECEDE4",
    "tail": "#5A4436",
    "feet": "#5A4436",
-   "bighead": "<path d=\"M8 6L27 13L22 30Z\" fill=\"#5A4436\"/><path d=\"M112 6L93 13L98 30Z\" fill=\"#5A4436\"/><ellipse cx=\"60\" cy=\"64\" rx=\"53\" ry=\"33\" fill=\"#7A5E4C\"/>",
-   "smallhead": "<path d=\"M14 14L31 19L22 28Z\" fill=\"#5A4436\"/><path d=\"M106 14L89 19L98 28Z\" fill=\"#5A4436\"/><ellipse cx=\"60\" cy=\"60\" rx=\"51\" ry=\"30\" fill=\"#7A5E4C\"/>",
+   "bighead": "<path d=\"M8 6L27 13L28 13L22.9 17.3L17.6 22.3Z\" fill=\"#5A4436\"/><path d=\"M112 6L93 13L92 13L97.1 17.3L102.4 22.3Z\" fill=\"#5A4436\"/><ellipse cx=\"60\" cy=\"64\" rx=\"53\" ry=\"33\" fill=\"#7A5E4C\"/>",
+   "smallhead": "<path d=\"M14 14L31 19L32 19L26.7 20.5L19.5 23.4Z\" fill=\"#5A4436\"/><path d=\"M106 14L89 19L88 19L93.3 20.5L100.5 23.4Z\" fill=\"#5A4436\"/><ellipse cx=\"60\" cy=\"60\" rx=\"51\" ry=\"30\" fill=\"#7A5E4C\"/>",
    "bodyx": "",
    "top": "",
    "smalltop": "",
@@ -289,11 +289,13 @@ window.ASSETS = {
   // into each ear, so patches move with the ear they sit on. At rest it matches the one-piece head.
   const CAT_HEAD = {
     big: { body: 'M5 42C8 36 16 22 28 13Q60 10 92 13C104 22 112 36 115 42C116 46 116 48 115 52C113 82 94 98 60 98C26 98 7 82 5 52C4 48 4 46 5 42Z',
-      ear: ['M5 4L28 13L30 30L5 46Z', 'M115 4L92 13L90 30L115 46Z'], edge: ['M28 13L5 4C4 16 4 30 5 44', 'M92 13L115 4C116 16 116 30 115 44'],
-      inner: ['M8 9L22 14L8 32Z', 'M112 9L98 14L112 32Z'], pivot: [[16, 30], [104, 30]] },
+      ear: ['M5 4L28 13L33 34L29 54C25 60 19 60 14 58L5 46Z', 'M115 4L92 13L87 34L91 54C95 60 101 60 106 58L115 46Z'],
+      edge: ['M28 13L5 4C4 16 4 30 5 44L5 46L14 58', 'M92 13L115 4C116 16 116 30 115 44L115 46L106 58'],
+      inner: ['M8 9L22 14L8 32Z', 'M112 9L98 14L112 32Z'], pivot: [[16, 40], [104, 40]] },
     small: { body: 'M8 32C10 28 20 22 32 19Q60 15 88 19C100 22 110 28 112 32C116 44 116 70 108 84C100 96 80 98 60 98C40 98 20 96 12 84C4 70 4 44 8 32Z',
-      ear: ['M12 22L16 11L33 19L30 30L7 36Z', 'M108 22L104 11L87 19L90 30L113 36Z'], edge: ['M32 19L16 11L12 22C10 26 9 29 8 32', 'M88 19L104 11L108 22C110 26 111 29 112 32'],
-      inner: ['M17 15L26 19L16 24Z', 'M103 15L94 19L104 24Z'], pivot: [[19, 26], [101, 26]] },
+      ear: ['M12 22L16 11L33 19L34 34L30 46C26 50 20 50 14 46L7 36Z', 'M108 22L104 11L87 19L86 34L90 46C94 50 100 50 106 46L113 36Z'],
+      edge: ['M32 19L16 11L12 22C10 26 9 29 8 32L7 36L14 46', 'M88 19L104 11L108 22C110 26 111 29 112 32L113 36L106 46'],
+      inner: ['M17 15L26 19L16 24Z', 'M103 15L94 19L104 24Z'], pivot: [[19, 34], [101, 34]] },
   };
   // Ears sit behind the head, so a folded ear hides its base and only the tip shows.
   const catHead = (s, id, small) => {
