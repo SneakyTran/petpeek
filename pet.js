@@ -119,7 +119,7 @@ function makeCats() {
       pose: 'center', poseUntil: 0, script: [], scriptT: 0, onHead: 0, closeAt: now + rnd(15, 30),
       el, stars, rotEl: el.querySelector('.rot'), sqEl: el.querySelector('.sq'), pl: el.querySelector('.pl'), pr: el.querySelector('.pr'),
       eyes: el.querySelector('.eyes'), dz: el.querySelector('.dz'), lidEl: el.querySelector('.lid'), face: el.querySelector('.face'), arcs: el.querySelector('.arcs'),
-      earL: el.querySelector('.earL'), earR: el.querySelector('.earR'), hb: [...el.querySelectorAll('.hb')], hbW: -1, earW: [0, 0, 0], earV: [0, 0, 0], wholeW: 0, wholeV: 0, earIn: [...el.querySelectorAll('.ein')], turn: 0, headEl: el.querySelector('.head'), tilt: 0,
+      earL: el.querySelector('.earL'), earR: el.querySelector('.earR'), hb: [...el.querySelectorAll('.hb')], hbW: -1, earW: [0, 0, 0], earV: [0, 0, 0], wholeW: 0, wholeV: 0, earIn: [...el.querySelectorAll('.ein')], ...earRig(SET), turn: 0, headEl: el.querySelector('.head'), tilt: 0,
     });
   });
 }
@@ -512,8 +512,15 @@ const WHOLE_SPRING = [70, 10], INNER_FULL = [[22, 34], [98, 34], 0];
 const ease = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 const EAR_KF = { up: [-3, 14, -10, 0.8, 1], far: [0, 6, -30, 1.05, 1.05], near: [3, 2, 6, 0.6, 1], droop: [-1, 8, -28, 0.95, 1],
   full: [-4, 11, -100, 1, 1], hide: [4, 6, 0, 0.3, 0.3] };
+// Other species bring their own ear rig (species.js `rig`): keyframes merged over EAR_KF, keepNear (the near
+// "ear" never hides, e.g. parrot crest feathers), and full-turn shapes on their paths' data-fin attributes.
+function earRig(set) {
+  const r = set && set.rig;
+  return r ? { kf: Object.assign({}, EAR_KF, r.kf), rigged: true, keepNear: !!r.keepNear } : { kf: EAR_KF, rigged: false, keepNear: false };
+}
 function tiltEars(c, gy, dt) {
   if (!c.earL) return;
+  const KF = c.kf || EAR_KF;
   // a soft spring (slightly underdamped) so the ears settle with a small bounce instead of snapping
   const w = c.earW, v = c.earV, target = [Math.max(0, -gy), Math.max(-1.7, Math.min(1.7, c.turn)), c.dizzy ? 1 : 0];
   const h = Math.min(dt, 0.05);
@@ -535,8 +542,8 @@ function tiltEars(c, gy, dt) {
     const q = { up: up * (1 - t), far: far * (1 - slide), near: near * (1 - whole), droop, full: isFar ? slide : 0, hide: isFar ? 0 : Math.min(1, whole * 3) };
     const qr = { far: far * (1 - Math.min(1, lead)), full: isFar ? lead : 0 }; // rotation/scale weights where they differ
     let dx = 0, dy = 0, r = 0, sx = 1, sy = 1;
-    for (const key in EAR_KF) {
-      const [x, y, rr, kx, kyy] = EAR_KF[key], a = q[key], b = key in qr ? qr[key] : a;
+    for (const key in KF) {
+      const [x, y, rr, kx, kyy] = KF[key], a = q[key], b = key in qr ? qr[key] : a;
       dx += x * a; dy += y * a; r += rr * b; sx *= 1 + (kx - 1) * b; sy *= 1 + (kyy - 1) * b;
     }
     const px = e.dataset.px, py = e.dataset.py;
@@ -548,8 +555,8 @@ function tiltEars(c, gy, dt) {
       const k = isFar ? 1 - INNER_FULL[2] * whole : 1, [ix, iy] = INNER_FULL[i];
       c.earIn[i].setAttribute('transform', k === 1 ? '' : `translate(${ix} ${iy}) scale(${k.toFixed(3)}) translate(${-ix} ${-iy})`);
     }
-    if (!c.head) finMorph(e, i, isFar ? slide : 0);
-    e.style.opacity = isFar ? '' : Math.max(0, 1 - whole * 3).toFixed(2); // the near ear is gone early: no sliver over the rounding head
+    if (!c.head) finMorph(c, e, i, isFar ? slide : 0);
+    e.style.opacity = isFar || c.keepNear ? '' : Math.max(0, 1 - whole * 3).toFixed(2); // the near ear is gone early: no sliver over the rounding head
   });
 }
 
@@ -558,13 +565,13 @@ function tiltEars(c, gy, dt) {
 // The fin is drawn in head units, so it is first mapped back through the inverse of the full-turn transform
 // into the ear's own frame; at a full turn the transformed ear then lands exactly on the drawn fin.
 const NUMS = /-?\d+(\.\d+)?/g;
-function finMorph(e, i, k) {
+function finMorph(c, e, i, k) {
   k = Math.round(k * 50) / 50;
   if (k === e._finK) return;
   e._finK = k;
   if (!e._fin) {
     const H = window.ASSETS.CAT_HEAD.big, parts = [], side = i ? 1 : -1, px = +e.dataset.px, py = +e.dataset.py;
-    const [dx, dy, rr] = EAR_KF.full, th = side * rr * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+    const [dx, dy, rr] = (c.kf || EAR_KF).full, th = side * rr * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
     // inverse of translate(-side*dx, dy) rotate(-side*rr, px, py), applied to each x y pair
     const local = (d) => {
       const v = d.match(NUMS).map(Number), o = [];
@@ -576,10 +583,14 @@ function finMorph(e, i, k) {
       return d.replace(NUMS, () => o[n++].toFixed(2));
     };
     const add = (el, from, to) => { if (el) parts.push({ el, from, a: from.match(NUMS).map(Number), b: to.match(NUMS).map(Number) }); };
-    add(e.querySelector('.ep'), H.ear[i], local(H.fin.ear[i]));
-    add(e.parentNode.querySelector('.ep' + i), H.ear[i], local(H.fin.ear[i]));
-    add(e.querySelector('.ein'), H.inner[i], local(H.fin.inner[i]));
-    add(e.querySelector('.eg'), H.edge[i], local(H.fin.edge[i]));
+    // rigged species: every path with a data-fin target morphs (none: the ear only moves)
+    if (c.rigged) for (const el of e.querySelectorAll('[data-fin]')) add(el, el.getAttribute('d'), local(el.dataset.fin));
+    else {
+      add(e.querySelector('.ep'), H.ear[i], local(H.fin.ear[i]));
+      add(e.parentNode.querySelector('.ep' + i), H.ear[i], local(H.fin.ear[i]));
+      add(e.querySelector('.ein'), H.inner[i], local(H.fin.inner[i]));
+      add(e.querySelector('.eg'), H.edge[i], local(H.fin.edge[i]));
+    }
     e._fin = parts;
   }
   for (const p of e._fin) { let n = 0; p.el.setAttribute('d', p.from.replace(NUMS, () => { const v = p.a[n] + (p.b[n] - p.a[n]) * k; n++; return v.toFixed(2); })); }
