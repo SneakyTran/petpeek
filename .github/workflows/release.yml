@@ -1,9 +1,8 @@
 # Builds Windows and macOS packages when a version tag (v*) is pushed and attaches them
 # to a GitHub release. The release is created once up front, so the two build jobs only
-# upload to it and never race to create it.
-# macOS builds are signed with a Developer ID Application certificate and notarized by Apple.
-# They need the repository secrets CSC_LINK, CSC_KEY_PASSWORD, APPLE_ID,
-# APPLE_APP_SPECIFIC_PASSWORD and APPLE_TEAM_ID. Windows builds are not signed.
+# upload to it and never race to create it. macOS builds are signed with a Developer ID
+# certificate and notarized by Apple. They need the repository secrets CSC_LINK, CSC_KEY_PASSWORD,
+# APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD and APPLE_TEAM_ID.
 name: release
 on:
   push:
@@ -17,27 +16,28 @@ jobs:
       - run: gh release view "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" || gh release create "$GITHUB_REF_NAME" -R "$GITHUB_REPOSITORY" --title "${GITHUB_REF_NAME#v}" --generate-notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-
-  build-windows:
+  build:
     needs: create-release
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install
-      - run: npx electron-builder --win --publish always
+      - run: npx electron-builder --publish always
+        if: matrix.os == 'windows-latest'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
-  build-mac:
-    needs: create-release
-    runs-on: macos-latest
-    steps:
-      # Fail early and by name when a secret is missing, so an unsigned app is never published.
-      - name: Check the signing secrets
+      # macOS only. Fail early and by name when a secret is missing, so an unsigned app is never published.
+      - name: Check the signing secrets (macOS)
+        if: matrix.os == 'macos-latest'
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
@@ -54,17 +54,12 @@ jobs:
             exit 1
           fi
 
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - run: npm install
-
       # electron-builder reads CSC_LINK (a base64 .p12) itself, signs every Mach-O file with the hardened
       # runtime, and notarizes and staples the app when APPLE_ID, APPLE_APP_SPECIFIC_PASSWORD and APPLE_TEAM_ID
       # are set. The DMG and the ZIP are made after that, so both hold the notarized app.
       # It does not publish here: the next step checks the apps first.
-      - name: Build, sign and notarize
+      - name: Build, sign and notarize (macOS)
+        if: matrix.os == 'macos-latest'
         env:
           CSC_LINK: ${{ secrets.CSC_LINK }}
           CSC_KEY_PASSWORD: ${{ secrets.CSC_KEY_PASSWORD }}
@@ -79,7 +74,8 @@ jobs:
           npx electron-builder --mac --publish never
 
       # Check what Gatekeeper checks, on each .app (x64 and arm64). Each command fails the job on a wrong result.
-      - name: Verify the signature and the notarization
+      - name: Verify the signature and the notarization (macOS)
+        if: matrix.os == 'macos-latest'
         run: |
           apps=$(find dist -maxdepth 2 -name 'PetPeek.app')
           [ "$(printf '%s\n' "$apps" | grep -c .)" = "2" ] || { echo "::error::expected 2 PetPeek.app in dist/, found: $apps"; exit 1; }
@@ -95,7 +91,8 @@ jobs:
             spctl --assess --type execute --verbose=2 "$app"
           done
 
-      - name: Upload to the release
+      - name: Upload to the release (macOS)
+        if: matrix.os == 'macos-latest'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
