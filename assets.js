@@ -291,9 +291,9 @@ window.ASSETS = {
     // Ears are soft petals: convex curved outer edge, rounded tip, and a fur-coloured band only along the top
     // edge; the light inner ear (clipped to the ear) fills everything below it, right out to the outer edge, and a deep rounded
     // base that stays hidden behind the head in every pose (so no straight edge ever shows).
-    big: { body: 'M5 42C8 36 16 22 28 13Q60 10 92 13C104 22 112 36 115 42C116 46 116 48 115 52C113 82 94 98 60 98C26 98 7 82 5 52C4 48 4 46 5 42Z',
+    big: { body: 'M5 42C8 36 16 22 28 13Q60 10 92 13C104 22 112 36 115 42C116.4 45 116 48 116 52C116 80 94 98 60 98C26 98 4 80 4 52C4 48 3.6 45 5 42Z',
       // a round version of the same path (same commands), blended in by pet.js when the head turns fully sideways
-      round: 'M5 46C8 28 30 12 50 11Q60 10 70 11C90 12 112 28 115 46C116 48 116 50 115 52C113 82 94 98 60 98C26 98 7 82 5 52C4 50 4 48 5 46Z',
+      round: 'M5 46C8 28 30 12 50 11Q60 10 70 11C90 12 112 28 115 46C115.4 48.4 116 49.5 116 52C116 80 94 98 60 98C26 98 4 80 4 52C4 49.5 4.6 48.4 5 46Z',
       ear: ['M5 46C2 34 2 18 5 9Q6 4 11 5C18 6 24 9 29 13L33 34L29 54C25 60 19 60 14 58Z', 'M115 46C118 34 118 18 115 9Q114 4 109 5C102 6 96 9 91 13L87 34L91 54C95 60 101 60 106 58Z'],
       edge: ['M29 13C24 9 18 6 11 5Q6 4 5 9C2 18 2 34 5 46L14 58', 'M91 13C96 9 102 6 109 5Q114 4 115 9C118 18 118 34 115 46L106 58'],
       inner: ['M-4 64L-4 15L3 15Q8 10 14 11C20 12 26 15 31 19L38 64Z', 'M124 64L124 15L117 15Q112 10 106 11C100 12 94 15 89 19L82 64Z'], pivot: [[16, 40], [104, 40]] },

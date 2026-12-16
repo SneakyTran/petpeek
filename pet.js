@@ -282,7 +282,7 @@ const POSES = {
   downleft: { g: [-0.72, 0.7] }, downright: { g: [0.72, 0.7] },
   turnL: { g: [-1, 0.15], face: -13 }, turnR: { g: [1, 0.15], face: 13 },
   // head turned fully sideways: face pushed to the edge, far ear sticks out as a fin at eye level
-  fullL: { g: [-1, 0.1], face: -22 }, fullR: { g: [1, 0.1], face: 22 }, wide: { g: [0, 0], scale: 1.07 },
+  fullL: { g: [-1, 0.1], face: -20 }, fullR: { g: [1, 0.1], face: 20 }, wide: { g: [0, 0], scale: 1.07 },
 };
 const IDLE_POSES = ['center', 'center', 'left', 'right', 'up', 'turnL', 'turnR', 'fullL', 'fullR', 'downleft', 'downright'];
 
@@ -491,7 +491,10 @@ function tiltHead(c, gx, gy, dt) {
   if (!c.headEl) return;
   const target = Math.max(-10, Math.min(10, gx * gy * 18 + c.turn * 2));
   c.tilt += (target - c.tilt) * Math.min(1, dt * 12);
-  c.headEl.setAttribute('transform', `rotate(${c.tilt.toFixed(2)} 60 ${c.head ? 84 : 92})`);
+  // fully turned sideways (seen from the front) the head reads narrower and a little smaller
+  const k = c.head ? 0 : ease(Math.max(0, Math.min(1, c.wholeW || 0)));
+  const py = c.head ? 84 : 92, sc = k ? ` translate(60 ${py}) scale(${(1 - 0.16 * k).toFixed(3)} ${(1 - 0.08 * k).toFixed(3)}) translate(-60 -${py})` : '';
+  c.headEl.setAttribute('transform', `rotate(${c.tilt.toFixed(2)} 60 ${py})${sc}`);
 }
 
 // Ear keyframes for the LEFT ear (the right ear is mirrored), in big-head units, matched to the
@@ -520,7 +523,7 @@ function tiltEars(c, gy, dt) {
   }
   const [up, turn, droop] = w, ky = c.head ? 0.6 : 1; // kitten ears are short: slide them less
   // past a normal turn (|turn| > 1, the fullL/fullR poses) the ears blend into the full-turn keyframes
-  const wTarget = Math.max(0, Math.min(1, (Math.abs(turn) - 1) / 0.7));
+  const wTarget = Math.max(0, Math.min(1, (Math.abs(turn) - 1) / 0.53));
   c.wholeV = (c.wholeV || 0) + (WHOLE_SPRING[0] * (wTarget - (c.wholeW || 0)) - WHOLE_SPRING[1] * (c.wholeV || 0)) * h;
   c.wholeW = (c.wholeW || 0) + c.wholeV * h;
   const whole = Math.max(0, Math.min(1, c.wholeW)), spin = Math.max(0, c.wholeW); // spin keeps the overshoot
@@ -529,7 +532,7 @@ function tiltEars(c, gy, dt) {
   [c.earL, c.earR].forEach((e, i) => {
     const side = i ? 1 : -1, t = Math.min(1, Math.abs(turn));
     const isFar = (i ? -turn : turn) > 0, far = isFar ? t : 0, near = isFar ? 0 : t;
-    const q = { up: up * (1 - t), far: far * (1 - slide), near: near * (1 - whole), droop, full: isFar ? slide : 0, hide: isFar ? 0 : whole };
+    const q = { up: up * (1 - t), far: far * (1 - slide), near: near * (1 - whole), droop, full: isFar ? slide : 0, hide: isFar ? 0 : Math.min(1, whole * 3) };
     const qr = { far: far * (1 - Math.min(1, lead)), full: isFar ? lead : 0 }; // rotation/scale weights where they differ
     let dx = 0, dy = 0, r = 0, sx = 1, sy = 1;
     for (const key in EAR_KF) {
@@ -545,7 +548,7 @@ function tiltEars(c, gy, dt) {
       const k = isFar ? 1 - INNER_FULL[2] * whole : 1, [ix, iy] = INNER_FULL[i];
       c.earIn[i].setAttribute('transform', k === 1 ? '' : `translate(${ix} ${iy}) scale(${k.toFixed(3)}) translate(${-ix} ${-iy})`);
     }
-    e.style.opacity = isFar ? '' : (1 - whole).toFixed(2);
+    e.style.opacity = isFar ? '' : Math.max(0, 1 - whole * 3).toFixed(2); // the near ear is gone early: no sliver over the rounding head
   });
 }
 
