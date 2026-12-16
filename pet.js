@@ -491,9 +491,9 @@ function tiltHead(c, gx, gy, dt) {
   if (!c.headEl) return;
   const target = Math.max(-10, Math.min(10, gx * gy * 18 + c.turn * 2));
   c.tilt += (target - c.tilt) * Math.min(1, dt * 12);
-  // fully turned sideways (seen from the front) the head reads narrower and a little smaller
+  // fully turned sideways (seen from the front) the head reads narrower; its height stays
   const k = c.head ? 0 : ease(Math.max(0, Math.min(1, c.wholeW || 0)));
-  const py = c.head ? 84 : 92, sc = k ? ` translate(60 ${py}) scale(${(1 - 0.16 * k).toFixed(3)} ${(1 - 0.08 * k).toFixed(3)}) translate(-60 -${py})` : '';
+  const py = c.head ? 84 : 92, sc = k ? ` translate(60 ${py}) scale(${(1 - 0.12 * k).toFixed(3)} 1) translate(-60 -${py})` : '';
   c.headEl.setAttribute('transform', `rotate(${c.tilt.toFixed(2)} 60 ${py})${sc}`);
 }
 
