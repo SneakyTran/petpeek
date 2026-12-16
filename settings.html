@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>PetPeek – Settings</title>
+<style>
+  :root { --bg: #F4F1EA; --card: #FFFFFF; --ink: #1E1C1A; --muted: #6B675F; --line: #E2DDD2; --accent: #E8892F; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.45 "Segoe UI", system-ui, sans-serif; user-select: none; }
+  main { max-width: 1120px; margin: 0 auto; padding: 22px 26px 30px; display: grid; gap: 18px; }
+  h1 { margin: 0; font-size: 22px; letter-spacing: -.01em; }
+  h2 { margin: 0 0 2px; font-size: 16px; }
+  .sub { margin: 0; color: var(--muted); font-size: 13px; }
+  section { background: var(--card); border-radius: 14px; padding: 16px 18px 18px; box-shadow: 0 1px 2px rgba(0,0,0,.05); }
+  .head { display: flex; align-items: end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+
+  /* character sets */
+  .chars { display: grid; grid-template-columns: 190px 1fr; gap: 14px; }
+  .species { display: grid; gap: 6px; align-content: start; }
+  .sp { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 2px solid var(--line); border-radius: 12px; background: #FBFAF7; cursor: pointer; }
+  .sp:hover { border-color: #CFC7B8; }
+  .sp.on { border-color: var(--accent); background: #FFF6EC; }
+  .sp svg { width: 34px; height: 34px; flex: none; }
+  .sp .n { font-weight: 600; font-size: 13px; }
+  .sp .c { margin-left: auto; color: var(--muted); font-size: 11.5px; }
+  .vhead { font-weight: 600; margin-bottom: 8px; }
+  .vhead small { font-weight: 400; color: var(--muted); margin-left: 6px; }
+  .sets { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; align-content: start; }
+  .set .note { font-size: 11px; color: var(--muted); line-height: 1.3; margin-top: 2px; }
+  .set { border: 2px solid var(--line); border-radius: 12px; padding: 8px 6px 6px; text-align: center; cursor: pointer; background: #FBFAF7; transition: border-color .12s, transform .12s; }
+  .set:hover { transform: translateY(-1px); border-color: #CFC7B8; }
+  .set.on { border-color: var(--accent); background: #FFF6EC; }
+  .set .pv { height: 74px; display: flex; align-items: end; justify-content: center; gap: 2px; }
+  .set .name { font-weight: 600; font-size: 13px; margin-top: 4px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 26px; margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line); }
+  .ctl { display: flex; align-items: center; gap: 10px; }
+  .ctl b { min-width: 34px; text-align: right; font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 170px; accent-color: var(--accent); }
+
+  /* furniture */
+  .furn { display: grid; grid-template-columns: 150px 1fr; gap: 14px; }
+  .palette { display: grid; gap: 6px; align-content: start; }
+  .item { display: flex; align-items: center; gap: 8px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 10px; background: #FBFAF7; cursor: grab; }
+  .item:active { cursor: grabbing; }
+  .item svg { width: 34px; height: 34px; flex: none; }
+  .item span { font-size: 12.5px; }
+  .map { position: relative; border-radius: 10px; overflow: hidden; background: linear-gradient(#B9D3E6, #DCE7EC); outline: 1px solid var(--line); }
+  .map .floor { position: absolute; left: 0; right: 0; bottom: 0; background: #2B2B30; }
+  .map .floor::after { content: attr(data-label); position: absolute; left: 8px; top: 50%; translate: 0 -50%; color: #9C9AA3; font-size: 10px; }
+  .map .p { position: absolute; cursor: grab; }
+  .map .p svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .map .p:hover { outline: 2px dashed var(--accent); outline-offset: 2px; border-radius: 3px; }
+  .map .p .x { position: absolute; right: -9px; top: -9px; width: 18px; height: 18px; border-radius: 50%; background: #D9473F; color: #fff; font: 700 12px/18px sans-serif; text-align: center; display: none; cursor: pointer; }
+  .map .p:hover .x { display: block; }
+  .map.drop { outline: 2px solid var(--accent); }
+  .map .ghost { opacity: .55; pointer-events: none; }
+  .map .bigcat { position: absolute; opacity: .55; pointer-events: none; }
+  .hint { margin-top: 8px; color: var(--muted); font-size: 12px; }
+  button { font: 600 12.5px "Segoe UI", system-ui, sans-serif; padding: 6px 12px; border-radius: 9px; border: 1px solid var(--line); background: #fff; color: var(--ink); cursor: pointer; }
+  button:hover { background: #F7F3EC; }
+  .btns { display: flex; gap: 8px; }
+  .top { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
+  select { font: 13px "Segoe UI", system-ui, sans-serif; padding: 5px 8px; border-radius: 9px; border: 1px solid var(--line); background: #fff; }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <div><h1>PetPeek</h1><p class="sub" data-i18n="set.sub"></p></div>
+    <label class="ctl"><span data-i18n="set.lang"></span> <select id="lang"></select></label>
+  </div>
+
+  <section>
+    <div class="head">
+      <div><h2 data-i18n="set.chars"></h2><p class="sub" data-i18n="set.charsSub"></p></div>
+    </div>
+    <div class="chars">
+      <div class="species" id="species"></div>
+      <div><div class="vhead" id="vhead"></div><div class="sets" id="sets"></div></div>
+    </div>
+    <div class="controls">
+      <label class="ctl"><span data-i18n="set.kittens"></span> <input type="range" id="kittens" min="0" max="12" step="1"> <b id="kittensV"></b></label>
+      <label class="ctl" id="layerCtl" hidden><span data-i18n="set.layer"></span> <select id="layer"><option value="top" data-i18n="set.layerTop"></option><option value="desktop" data-i18n="set.layerDesktop"></option></select></label>
+      <label class="ctl"><span data-i18n="set.size"></span> <input type="range" id="size" min="0.4" max="1" step="0.05"> <b id="sizeV"></b></label>
+    </div>
+  </section>
+
+  <section>
+    <div class="head">
+      <div><h2 data-i18n="set.furn"></h2><p class="sub" data-i18n="set.furnSub"></p></div>
+      <div class="btns"><button id="defaults" data-i18n="set.defaults"></button><button id="clear" data-i18n="set.clear"></button></div>
+    </div>
+    <div class="furn">
+      <div class="palette" id="palette"></div>
+      <div>
+        <div class="map" id="map"><div class="floor" id="floor"></div></div>
+        <div class="hint" data-i18n="set.hint"></div>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="i18n.js"></script>
+<script src="assets.js"></script>
+<script src="species.js"></script>
+<script src="settings.js"></script>
+</body>
+</html>

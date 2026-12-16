@@ -1,0 +1,85 @@
+{
+  "name": "petpeek",
+  "version": "0.1.0",
+  "description": "Tiny pets that live on your desktop: stack them, fling them, slingshot them. Windows and macOS.",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac",
+    "site": "node -e \"for (const f of ['assets.js','species.js']) require('fs').copyFileSync(f, 'docs/site/' + f)\""
+  },
+  "devDependencies": {
+    "electron": "^33.2.1",
+    "electron-builder": "^25.1.8"
+  },
+  "dependencies": {
+    "koffi": "^2.9.0"
+  },
+  "license": "MIT",
+  "author": "SneakyTran",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/SneakyTran/petpeek.git"
+  },
+  "build": {
+    "appId": "io.github.sneakytran.petpeek",
+    "productName": "PetPeek",
+    "files": [
+      "*.js",
+      "*.html",
+      "icon.png",
+      "!ref/**",
+      "!docs/**",
+      "!build/**"
+    ],
+    "asarUnpack": [
+      "node_modules/koffi/**"
+    ],
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis",
+        "portable"
+      ],
+      "icon": "build/icon.ico"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "category": "public.app-category.entertainment",
+      "extendInfo": {
+        "LSUIElement": true
+      }
+    },
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "SneakyTran",
+        "repo": "petpeek"
+      }
+    ]
+  },
+  "homepage": "https://sneakytran.github.io/petpeek/",
+  "productName": "PetPeek"
+}

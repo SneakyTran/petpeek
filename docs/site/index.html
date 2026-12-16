@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Desktop cats: tiny pets that live on your desktop (Windows &amp; macOS)</title>
+<meta name="description" content="Desktop cats is a free, open-source app for Windows and macOS that puts big-eyed kittens (and a capybara or two) on your wallpaper, behind your icons. Stack them, fling them, slingshot them.">
+<meta name="theme-color" content="#F3E7D3">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Desktop cats">
+<meta property="og:title" content="Desktop cats: tiny pets that live on your desktop (Windows &amp; macOS)">
+<meta property="og:description" content="Free, open-source desktop pets for Windows 10/11 and macOS. They live behind your icons, stack on each other's heads and hop around like slimes.">
+<meta property="og:url" content="https://sneakytran.github.io/desktop-cats/">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Desktop cats">
+<meta name="twitter:description" content="Tiny pets that live on your desktop, on Windows and macOS. Free and open source (MIT).">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 4 128 100'%3E%3Cpath d='M12 22L16 11L31 19Q60 15 89 19L104 11L108 22C116 34 116 70 108 84C100 96 80 98 60 98C40 98 20 96 12 84C4 70 4 34 12 22Z' fill='%23E0893A' stroke='%23FFFDF7' stroke-width='6' stroke-linejoin='round'/%3E%3Cpath d='M17 15L26 19L16 24Z' fill='%23F2C59A'/%3E%3Cpath d='M103 15L94 19L104 24Z' fill='%23F2C59A'/%3E%3Ccircle cx='36' cy='58' r='23' fill='%23ECEDE4'/%3E%3Ccircle cx='84' cy='58' r='23' fill='%23ECEDE4'/%3E%3Ccircle cx='38' cy='61' r='14' fill='%23141211'/%3E%3Ccircle cx='86' cy='61' r='14' fill='%23141211'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- shared SVG filters: paper-sticker outline + soft cut-paper shadow -->
+<svg class="defs" width="0" height="0" aria-hidden="true" focusable="false">
+  <defs>
+    <filter id="sticker" x="-20%" y="-20%" width="140%" height="140%" color-interpolation-filters="sRGB">
+      <feMorphology in="SourceAlpha" operator="dilate" radius="3.2" result="grow"/>
+      <feFlood flood-color="#FFFDF7"/>
+      <feComposite in2="grow" operator="in" result="rim"/>
+      <feGaussianBlur in="grow" stdDeviation="2.2" result="soft"/>
+      <feOffset in="soft" dx="2.5" dy="4" result="drop"/>
+      <feFlood flood-color="#3B2814" flood-opacity=".30"/>
+      <feComposite in2="drop" operator="in" result="shadow"/>
+      <feMerge><feMergeNode in="shadow"/><feMergeNode in="rim"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="layer" x="-10%" y="-10%" width="120%" height="130%" color-interpolation-filters="sRGB">
+      <feGaussianBlur in="SourceAlpha" stdDeviation="2.5"/>
+      <feOffset dx="0" dy="3" result="b"/>
+      <feFlood flood-color="#3B2814" flood-opacity=".22"/>
+      <feComposite in2="b" operator="in"/>
+      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+</svg>
+
+<header class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="#top" aria-label="Desktop cats, back to top">
+      <svg viewBox="-4 4 128 100" width="34" height="28" aria-hidden="true"><path d="M12 22L16 11L31 19Q60 15 89 19L104 11L108 22C116 34 116 70 108 84C100 96 80 98 60 98C40 98 20 96 12 84C4 70 4 34 12 22Z" fill="#1B1B20"/><circle cx="36" cy="58" r="23" fill="#ECEDE4"/><circle cx="84" cy="58" r="23" fill="#ECEDE4"/><circle cx="38" cy="61" r="14" fill="#141211"/><circle cx="86" cy="61" r="14" fill="#141211"/></svg>
+      <span>Desktop cats</span>
+    </a>
+    <nav aria-label="Main">
+      <ul>
+        <li><a href="#features">Features</a></li>
+        <li><a href="#characters">Characters</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="https://github.com/SneakyTran/desktop-cats">GitHub</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- 1. HERO -->
+<section class="hero" id="top" aria-labelledby="hero-title">
+  <div class="wrap hero-in">
+    <div class="hero-copy">
+      <p class="eyebrow"><span>Free</span><span>Open source</span><span>Windows 10 &amp; 11</span><span>macOS</span></p>
+      <h1 id="hero-title">Tiny cats that live on your <span class="scribble">wallpaper.</span></h1>
+      <p class="lede">Desktop cats puts big-eyed pets on your desktop: behind your icons on Windows, on a click-through layer on macOS. Never in your way. Stack them, fling them, slingshot them across the screen, then get back to work.</p>
+      <div class="cta">
+        <a class="btn btn-primary" href="https://github.com/SneakyTran/desktop-cats/releases/latest">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 4.5l7.5-1v8H3zM11.5 3.4L21 2v9.5h-9.5zM3 12.5h7.5v8L3 19.5zM11.5 12.5H21V22l-9.5-1.4z" fill="currentColor"/></svg>
+          Download for Windows
+        </a>
+        <a class="btn btn-primary" href="https://github.com/SneakyTran/desktop-cats/releases/latest">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.6 2.1-3.8 2.2-3.9-1.2-1.8-3.1-2-3.7-2-1.6-.2-3.1.9-3.9.9-.8 0-2-.9-3.4-.9-1.7 0-3.3 1-4.2 2.6-1.8 3.1-.5 7.7 1.3 10.2.9 1.2 1.9 2.6 3.2 2.6 1.3-.1 1.8-.8 3.3-.8s2 .8 3.4.8c1.4 0 2.3-1.3 3.1-2.5 1-1.4 1.4-2.8 1.4-2.9-.1 0-2.7-1-2.7-4.1zM13.9 4.9c.7-.9 1.2-2 1.1-3.2-1 0-2.3.7-3 1.6-.7.8-1.2 2-1.1 3.1 1.2.1 2.3-.6 3-1.5z"/></svg>
+          Download for macOS
+        </a>
+        <a class="btn btn-ghost" href="https://github.com/SneakyTran/desktop-cats">
+          <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 .5A11.5 11.5 0 0 0 8.4 22.9c.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.5-3.9-1.5-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.9 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A11.5 11.5 0 0 0 12 .5z"/></svg>
+          View on GitHub
+        </a>
+      </div>
+      <p class="fine">Windows: installer or portable <code>.exe</code>. macOS: <code>.dmg</code> for Apple Silicon and Intel. Lives in the tray / menu bar. MIT licensed.</p>
+    </div>
+
+    <div class="hero-stage">
+      <div class="monitor" id="monitor">
+        <span class="tape tape-tl" aria-hidden="true"></span>
+        <span class="tape tape-tr" aria-hidden="true"></span>
+        <div class="screen paper" id="screen">
+          <div class="scene" id="scene" role="group" aria-label="A paper desktop: a ginger cat with three kittens stacked on its head, a kitten on a drawer cabinet, one on a side table and one on the floor next to the taskbar. Their eyes follow your pointer.">
+            <noscript><p class="noscript">Turn on JavaScript to meet the cats.</p></noscript>
+          </div>
+        </div>
+        <svg class="clip" viewBox="0 0 40 90" aria-hidden="true"><path d="M14 84V20a8 8 0 0 1 16 0v52a13 13 0 0 1-26 0V12a10 10 0 0 1 20 0" fill="none" stroke="#8F9296" stroke-width="3.2" stroke-linecap="round"/><path d="M14 84V20a8 8 0 0 1 16 0v52" fill="none" stroke="#D7DADC" stroke-width="1.2" stroke-linecap="round"/></svg>
+      </div>
+      <p class="hint" aria-hidden="true">
+        <svg viewBox="0 0 80 50" width="64" height="40"><path d="M74 6C58 4 30 10 14 38" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M8 28l6 12 11-6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>psst, click a kitten!</span>
+      </p>
+    </div>
+  </div>
+</section>
+
+<!-- 2. FEATURES -->
+<section class="band band-kraft" id="features" aria-labelledby="features-title">
+  <svg class="tear" aria-hidden="true" focusable="false"></svg>
+  <div class="wrap">
+    <h2 id="features-title" class="section-title">What they get up to</h2>
+    <p class="section-sub">Small, silly and surprisingly physical. Everything is drawn in code, so it stays tiny and crisp.</p>
+    <ul class="features">
+      <li class="card"><div class="paper"><div class="ill" data-ill="icons"></div><h3>Lives behind your icons</h3><p>The pets sit on the wallpaper layer, so they never cover your windows or steal a click.</p></div></li>
+      <li class="card"><span class="tape" aria-hidden="true"></span><div class="paper"><div class="ill" data-ill="stack"></div><h3>Stack &amp; fling</h3><p>Real physics: kittens pile onto the big cat's head and tumble off when you knock the tower over.</p></div></li>
+      <li class="card"><div class="paper"><div class="ill" data-ill="sling"></div><h3>Slingshot</h3><p>Hold <kbd>Ctrl</kbd> (<kbd>Option</kbd> on Mac) and drag a kitten back. Let go. Wheee.</p></div></li>
+      <li class="card"><div class="paper"><div class="ill" data-ill="hop"></div><h3>Slime hops &amp; dizzy sparkles</h3><p>Kittens bounce around like little slimes. A hard landing earns a ring of stars.</p></div></li>
+      <li class="card"><div class="paper"><div class="ill" data-ill="furniture"></div><h3>Furniture you can drag</h3><p>Bookshelf, cat tree, cardboard box and more. Every top is a platform, and positions are saved.</p></div></li>
+      <li class="card"><span class="tape" aria-hidden="true"></span><div class="paper"><div class="ill" data-ill="chars"></div><h3><span data-count-sets>14+</span> characters</h3><p>Cat, Capybara, Hippo, Fox, Lion, Dog and Parrot, with colour variants to mix and match.</p></div></li>
+      <li class="card"><div class="paper"><div class="ill" data-ill="lang"></div><h3>13 languages</h3><p>Settings and tray menu speak English, Tiếng Việt, 日本語, Español and nine more.</p></div></li>
+      <li class="card"><div class="paper"><div class="ill" data-ill="oss"></div><h3>Free &amp; open source</h3><p>MIT licensed. No ads, no accounts, no tracking. Just cats.</p></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 3. CHARACTERS -->
+<section class="band band-cream" id="characters" aria-labelledby="chars-title">
+  <svg class="tear" aria-hidden="true" focusable="false"></svg>
+  <div class="wrap">
+    <h2 id="chars-title" class="section-title">Pick your pet</h2>
+    <p class="section-sub">Every species shares the same big-eyed rig. Choose one in Settings, or let the whole zoo out at once.</p>
+    <div class="tabs" role="tablist" aria-label="Species" id="species-tabs"></div>
+    <div class="gallery" id="gallery" role="tabpanel" tabindex="0" aria-live="polite"></div>
+  </div>
+</section>
+
+<!-- 4. HOW IT WORKS + CONTROLS -->
+<section class="band band-sage" id="how" aria-labelledby="how-title">
+  <svg class="tear" aria-hidden="true" focusable="false"></svg>
+  <div class="wrap">
+    <h2 id="how-title" class="section-title">Three steps to a furrier desktop</h2>
+    <ol class="steps">
+      <li class="card note note-1"><span class="tape" aria-hidden="true"></span><div class="paper">
+        <span class="num" aria-hidden="true">1</span>
+        <h3>Download</h3>
+        <p>Grab the Windows <code>.exe</code> or the macOS <code>.dmg</code> from the <a href="https://github.com/SneakyTran/desktop-cats/releases/latest">latest release</a>. Free, no account.</p>
+      </div></li>
+      <li class="card note note-2"><span class="tape" aria-hidden="true"></span><div class="paper">
+        <span class="num" aria-hidden="true">2</span>
+        <h3>Run</h3>
+        <p>Double-click it. The cats move onto your wallpaper and a little paw appears in the system tray.</p>
+      </div></li>
+      <li class="card note note-3"><span class="tape" aria-hidden="true"></span><div class="paper">
+        <span class="num" aria-hidden="true">3</span>
+        <h3>Play</h3>
+        <p>Drag, throw and stack. Pick species, colours and furniture from <strong>tray icon → Settings</strong>.</p>
+      </div></li>
+    </ol>
+
+    <div class="controls card">
+      <svg class="clip clip-controls" viewBox="0 0 40 90" aria-hidden="true"><path d="M14 84V20a8 8 0 0 1 16 0v52a13 13 0 0 1-26 0V12a10 10 0 0 1 20 0" fill="none" stroke="#8F9296" stroke-width="3.2" stroke-linecap="round"/><path d="M14 84V20a8 8 0 0 1 16 0v52" fill="none" stroke="#D7DADC" stroke-width="1.2" stroke-linecap="round"/></svg>
+      <div class="paper ruled">
+        <h3 class="controls-title">Controls cheat sheet</h3>
+        <table>
+          <caption class="sr-only">Mouse and keyboard controls</caption>
+          <thead><tr><th scope="col">Do this</th><th scope="col">To</th></tr></thead>
+          <tbody>
+            <tr><td>Click a kitten</td><td>Open its menu: Slingshot, Do a trick, Line up, Come back</td></tr>
+            <tr><td>Drag a pet</td><td>Pick it up; let go quickly to throw it</td></tr>
+            <tr><td><kbd>Ctrl</kbd> / <kbd>Option</kbd> + drag a kitten</td><td>Slingshot: pull back, release, enjoy</td></tr>
+            <tr><td>Double-click a kitten</td><td>Come back home to the big cat</td></tr>
+            <tr><td>Right-click the desktop</td><td>Cancel the slingshot or close the menu</td></tr>
+            <tr><td>Drag furniture</td><td>Move it (saved automatically)</td></tr>
+            <tr><td>Tray icon → Settings</td><td>Species, colours, size, kittens, furniture, language</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. OPEN SOURCE -->
+<section class="band band-ink" id="contribute" aria-labelledby="oss-title">
+  <svg class="tear" aria-hidden="true" focusable="false"></svg>
+  <div class="peekers" id="peekers" aria-hidden="true"></div>
+  <div class="wrap oss">
+    <div>
+      <h2 id="oss-title" class="section-title">Made in the open</h2>
+      <p>Desktop cats is a small hobby project and every line is on GitHub. Fix a bug, add a translation, or draw the next species. A panda? A frog? Tell us.</p>
+    </div>
+    <div class="oss-links">
+      <a class="btn btn-primary" href="https://github.com/SneakyTran/desktop-cats">Star the repo</a>
+      <a class="btn btn-light" href="https://github.com/SneakyTran/desktop-cats/blob/main/CONTRIBUTING.md">Read CONTRIBUTING</a>
+      <a class="btn btn-light" href="https://github.com/SneakyTran/desktop-cats/issues/new/choose">Suggest a species</a>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="footer">
+  <svg class="tear" aria-hidden="true" focusable="false"></svg>
+  <div class="wrap footer-in">
+    <p><strong>Desktop cats</strong> · Released under the <a href="https://github.com/SneakyTran/desktop-cats/blob/main/LICENSE">MIT License</a>.</p>
+    <p>Not affiliated with any brand. All art is original SVG, cut from virtual paper.</p>
+  </div>
+</footer>
+
+<script src="assets.js"></script>
+<script src="species.js"></script>
+<script src="site.js"></script>
+</body>
+</html>

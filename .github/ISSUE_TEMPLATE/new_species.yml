@@ -1,0 +1,54 @@
+name: New species / colour set
+description: Propose a new animal (species.js) or a new colour variant.
+title: "[Species]: "
+labels: ["species", "art"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        All art in this project is original inline SVG. Please only propose art you drew yourself
+        (or sketch the idea and let someone draw it). See CONTRIBUTING.md → "Adding a species or colour set".
+  - type: dropdown
+    id: kind
+    attributes:
+      label: Type
+      options:
+        - New animal (species.js)
+        - New colour variant of an existing species
+    validations:
+      required: true
+  - type: input
+    id: name
+    attributes:
+      label: Name
+      placeholder: e.g. Panda, or "Cat – Grey tabby"
+    validations:
+      required: true
+  - type: textarea
+    id: look
+    attributes:
+      label: Look
+      description: Key features (ears, muzzle, tail, accessories), main colours (hex if you have them), how the kittens differ from the big pet.
+    validations:
+      required: true
+  - type: textarea
+    id: sketch
+    attributes:
+      label: Sketch or mockup
+      description: Drag an image here. Must be your own work.
+  - type: checkboxes
+    id: rights
+    attributes:
+      label: Art rights
+      options:
+        - label: Any art I submit is my own original work and may be released under the MIT license.
+          required: true
+  - type: dropdown
+    id: contribute
+    attributes:
+      label: Will you open the PR?
+      options:
+        - "Yes"
+        - No, looking for someone to draw it
+    validations:
+      required: true

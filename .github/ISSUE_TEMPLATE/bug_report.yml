@@ -1,0 +1,75 @@
+name: Bug report
+description: Something on the desktop or in Settings doesn't work as expected.
+title: "[Bug]: "
+labels: ["bug", "triage"]
+body:
+  - type: markdown
+    attributes:
+      value: Thanks for the report! Please search existing issues first.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Describe the problem and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Start the app
+        2. Ctrl+drag a kitten
+        3. ...
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      description: Win+R → `winver` (e.g. Windows 11 24H2, build 26100)
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: App version
+      description: Release version, or commit hash if running from source.
+    validations:
+      required: true
+  - type: dropdown
+    id: monitors
+    attributes:
+      label: Monitor setup
+      options:
+        - Single monitor
+        - Multiple monitors
+    validations:
+      required: true
+  - type: input
+    id: scaling
+    attributes:
+      label: Display scaling
+      placeholder: e.g. 100%, 125%, 150%
+  - type: dropdown
+    id: wallpaper
+    attributes:
+      label: Wallpaper type
+      options:
+        - Single picture
+        - Slideshow
+        - Windows Spotlight
+        - Solid colour
+        - Third-party wallpaper app (Wallpaper Engine, Lively, ...)
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots / GIF / console output
+      description: If running from source, paste the terminal output from `npm start`.
+  - type: checkboxes
+    id: checks
+    attributes:
+      label: Checks
+      options:
+        - label: I searched existing issues and this is not a duplicate.
+          required: true
