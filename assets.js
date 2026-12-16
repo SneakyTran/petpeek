@@ -292,6 +292,8 @@ window.ASSETS = {
     // with the light inner ear filling the lower part (curved, roughly horizontal split), and a deep rounded
     // base that stays hidden behind the head in every pose (so no straight edge ever shows).
     big: { body: 'M5 42C8 36 16 22 28 13Q60 10 92 13C104 22 112 36 115 42C116 46 116 48 115 52C113 82 94 98 60 98C26 98 7 82 5 52C4 48 4 46 5 42Z',
+      // a round version of the same path (same commands), blended in by pet.js when the head turns fully sideways
+      round: 'M5 46C8 28 30 12 50 11Q60 10 70 11C90 12 112 28 115 46C116 48 116 50 115 52C113 82 94 98 60 98C26 98 7 82 5 52C4 50 4 48 5 46Z',
       ear: ['M5 46C2 34 2 18 5 9Q6 4 11 5C18 6 24 9 29 13L33 34L29 54C25 60 19 60 14 58Z', 'M115 46C118 34 118 18 115 9Q114 4 109 5C102 6 96 9 91 13L87 34L91 54C95 60 101 60 106 58Z'],
       edge: ['M29 13C24 9 18 6 11 5Q6 4 5 9C2 18 2 34 5 46L14 58', 'M91 13C96 9 102 6 109 5Q114 4 115 9C118 18 118 34 115 46L106 58'],
       inner: ['M7 40C5 32 5 24 7 18Q15 13 24 15Q28 16 30 18L31 34L28 46Z', 'M113 40C115 32 115 24 113 18Q105 13 96 15Q92 16 90 18L89 34L92 46Z'], pivot: [[16, 40], [104, 40]] },
@@ -304,21 +306,22 @@ window.ASSETS = {
   // Ears sit behind the head, so a folded ear hides its base and only the tip shows.
   const catHead = (s, id, small) => {
     const h = CAT_HEAD[small ? 'small' : 'big'], over = (small ? s.smallhead : s.bighead) || '';
-    const clip = (cid, d) => `<clipPath id="${cid}"><path d="${d}"/></clipPath>`;
+    const clip = (cid, d, cls) => `<clipPath id="${cid}"><path${cls ? ` class="${cls}"` : ''} d="${d}"/></clipPath>`;
     const edge = s.stroke ? (i) => `<path d="${h.edge[i]}" fill="none" stroke="${s.stroke}" stroke-width="2.5" stroke-linejoin="round"/>` : () => '';
     const ear = (i) => `<g class="${i ? 'earR' : 'earL'}" data-px="${h.pivot[i][0]}" data-py="${h.pivot[i][1]}"><path d="${h.ear[i]}" fill="${s.fur}"/>`
       + (over ? `<g clip-path="url(#${id}-e${i})">${over}</g>` : '') + `<path class="ein" d="${h.inner[i]}" fill="${s.ear}"/>${edge(i)}</g>`;
-    return `<defs>${clip(id + '-b', h.body)}${clip(id + '-e0', h.ear[0])}${clip(id + '-e1', h.ear[1])}</defs>`
-      + ear(0) + ear(1) + `<path d="${h.body}" fill="${s.fur}"${st(s)}/>` + (over ? `<g clip-path="url(#${id}-b)">${over}</g>` : '');
+    return `<defs>${clip(id + '-b', h.body, 'hb')}${clip(id + '-e0', h.ear[0])}${clip(id + '-e1', h.ear[1])}</defs>`
+      + ear(0) + ear(1) + `<path class="hb" d="${h.body}" fill="${s.fur}"${st(s)}/>` + (over ? `<g clip-path="url(#${id}-b)">${over}</g>` : '');
   };
+  ASSETS.CAT_HEAD = CAT_HEAD;
   ASSETS.bigHead = (s, id) => `<g class="head">${bigHeadInner(s, id)}</g>`;
   const bigHeadInner = (s, id) => {
     const ring = s.stroke || INK;
     if (s.eyes) return s.head(s, false) + `<g class="face">${customEyes(s, false, id)}${s.front ? s.front(s, false) : ''}</g>` + (s.top || '');
     return (s.head ? s.head(s, false) : catHead(s, id, false))
       + `<g class="face"><ellipse cx="35" cy="62" rx="23" ry="30" fill="${s.white}" stroke="${ring}" stroke-width="1.5"/><ellipse cx="85" cy="62" rx="23" ry="30" fill="${s.white}" stroke="${ring}" stroke-width="1.5"/>`
-      + `<g class="eyes"><g class="pl"><ellipse cx="35" cy="62" rx="13.5" ry="15.5" fill="${INK}"/></g><g class="pr"><ellipse cx="85" cy="62" rx="13.5" ry="15.5" fill="${INK}"/></g></g>`
-      + `<g class="dz" style="display:none"><g class="pup"><ellipse cx="35" cy="64" rx="13" ry="15" fill="${INK}"/><ellipse cx="85" cy="64" rx="13" ry="15" fill="${INK}"/></g></g>`
+      + `<g class="eyes"><g class="pl"><ellipse cx="35" cy="62" rx="16" ry="18.5" fill="${INK}"/></g><g class="pr"><ellipse cx="85" cy="62" rx="16" ry="18.5" fill="${INK}"/></g></g>`
+      + `<g class="dz" style="display:none"><g class="pup"><ellipse cx="35" cy="64" rx="15.5" ry="17.5" fill="${INK}"/><ellipse cx="85" cy="64" rx="15.5" ry="17.5" fill="${INK}"/></g></g>`
       + lid(s, id, '<ellipse cx="35" cy="62" rx="24" ry="31"/><ellipse cx="85" cy="62" rx="24" ry="31"/>')
       + (s.front ? s.front(s, false) : '')
       + `<g class="arcs" style="display:none"><path d="M16 66q19 10 38 0" fill="none" stroke="#8C8F88" stroke-width="2.5" stroke-linecap="round"/><path d="M66 66q19 10 38 0" fill="none" stroke="#8C8F88" stroke-width="2.5" stroke-linecap="round"/></g></g>`
@@ -331,8 +334,8 @@ window.ASSETS = {
     // animal heads are drawn around the big cat's eyes (y 62); the kitten's eyes sit 4 units higher
     return (s.head ? `<g transform="translate(0 -4)">${s.head(s, true)}</g>` : catHead(s, id, true))
       + `<g class="face"><circle cx="36" cy="58" r="23" fill="${s.white}"${ring}/><circle cx="84" cy="58" r="23" fill="${s.white}"${ring}/>`
-      + `<g class="eyes"><g class="pl"><circle cx="36" cy="58" r="14" fill="${INK}"/></g><g class="pr"><circle cx="84" cy="58" r="14" fill="${INK}"/></g></g>`
-      + `<g class="dz" style="display:none"><g class="pup"><circle cx="36" cy="60" r="13" fill="${INK}"/><circle cx="84" cy="60" r="13" fill="${INK}"/></g></g>`
+      + `<g class="eyes"><g class="pl"><circle cx="36" cy="58" r="16.5" fill="${INK}"/></g><g class="pr"><circle cx="84" cy="58" r="16.5" fill="${INK}"/></g></g>`
+      + `<g class="dz" style="display:none"><g class="pup"><circle cx="36" cy="60" r="15.5" fill="${INK}"/><circle cx="84" cy="60" r="15.5" fill="${INK}"/></g></g>`
       + lid(s, id, '<circle cx="36" cy="58" r="24"/><circle cx="84" cy="58" r="24"/>')
       + (s.front ? `<g transform="translate(0 -4)">${s.front(s, true)}</g>` : '') + `</g>` + (s.smalltop || '');
   };

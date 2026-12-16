@@ -14,8 +14,8 @@ const PROPS = window.ASSETS.props;
 
 // eye: [left x, right x, y] in SVG units; reach: how far the pupil can travel inside the white;
 // lid: eyelid centre y when open / fully closed.
-const BIG = { s: 2, head: false, im: 0.25, w: 116, h: 146, ox: 6, oy: 12, vw: 128, vh: 160, ex: [35, 85, 62], reach: [9.5, 14.5], lid: [-12, 52] };
-const HEAD = { s: 1, head: true, im: 1, w: 56, h: 44, ox: 4, oy: 8, vw: 64, vh: 53.3, ex: [36, 84, 58], reach: [9, 9], lid: [-9, 41] };
+const BIG = { s: 2, head: false, im: 0.25, w: 116, h: 146, ox: 6, oy: 12, vw: 128, vh: 160, ex: [35, 85, 62], reach: [7, 11.5], lid: [-12, 52] };
+const HEAD = { s: 1, head: true, im: 1, w: 56, h: 44, ox: 4, oy: 8, vw: 64, vh: 53.3, ex: [36, 84, 58], reach: [6.5, 6.5], lid: [-9, 41] };
 
 // Overall size of the cats (1 = original artboard size); furniture is drawn a bit larger.
 const K = CFG.size || 0.6, FK = K * 1.3;
@@ -119,7 +119,7 @@ function makeCats() {
       pose: 'center', poseUntil: 0, script: [], scriptT: 0, onHead: 0, closeAt: now + rnd(15, 30),
       el, stars, rotEl: el.querySelector('.rot'), sqEl: el.querySelector('.sq'), pl: el.querySelector('.pl'), pr: el.querySelector('.pr'),
       eyes: el.querySelector('.eyes'), dz: el.querySelector('.dz'), lidEl: el.querySelector('.lid'), face: el.querySelector('.face'), arcs: el.querySelector('.arcs'),
-      earL: el.querySelector('.earL'), earR: el.querySelector('.earR'), earW: [0, 0, 0], earV: [0, 0, 0], earIn: [...el.querySelectorAll('.ein')], turn: 0, headEl: el.querySelector('.head'), tilt: 0,
+      earL: el.querySelector('.earL'), earR: el.querySelector('.earR'), hb: [...el.querySelectorAll('.hb')], hbW: -1, earW: [0, 0, 0], earV: [0, 0, 0], earIn: [...el.querySelectorAll('.ein')], turn: 0, headEl: el.querySelector('.head'), tilt: 0,
     });
   });
 }
@@ -514,6 +514,7 @@ function tiltEars(c, gy, dt) {
     w[j] += v[j] * h;
   }
   const [up, turn, droop] = w, ky = c.head ? 0.6 : 1; // kitten ears are short: slide them less
+  roundHead(c, Math.max(0, Math.min(1, (Math.abs(turn) - 1) / 0.7)));
   [c.earL, c.earR].forEach((e, i) => {
     // past a normal turn (|turn| > 1, the fullL/fullR poses) the ears blend into the full-turn keyframes
     const side = i ? 1 : -1, t = Math.min(1, Math.abs(turn)), whole = Math.max(0, Math.min(1, (Math.abs(turn) - 1) / 0.7));
@@ -530,6 +531,19 @@ function tiltEars(c, gy, dt) {
     if (c.earIn[i]) c.earIn[i].setAttribute('opacity', (1 - near).toFixed(2));
     e.style.opacity = isFar ? '' : (1 - whole).toFixed(2);
   });
+}
+
+// Fully turned, the big cat's head (and the clip its patches use) morphs into a rounder shape.
+const HEAD_NUMS = (d) => d.match(/-?\d+(\.\d+)?/g).map(Number);
+const HEAD_A = HEAD_NUMS(window.ASSETS.CAT_HEAD.big.body), HEAD_B = HEAD_NUMS(window.ASSETS.CAT_HEAD.big.round);
+function roundHead(c, k) {
+  if (c.head || !c.hb.length) return;
+  k = Math.round(k * 50) / 50;
+  if (k === c.hbW) return;
+  c.hbW = k;
+  let n = 0;
+  const d = window.ASSETS.CAT_HEAD.big.body.replace(/-?\d+(\.\d+)?/g, () => { const v = HEAD_A[n] + (HEAD_B[n] - HEAD_A[n]) * k; n++; return v.toFixed(2); });
+  for (const p of c.hb) p.setAttribute('d', d);
 }
 
 function render(now, dt) {
