@@ -112,7 +112,7 @@ Settings are saved in `config.json` in the app's data folder: `%APPDATA%\PetPeek
 | Platform | Download |
 |---|---|
 | **Windows 10 / 11** | [Installer](https://github.com/SneakyTran/petpeek/releases/latest/download/PetPeek-Setup.exe) · [Portable](https://github.com/SneakyTran/petpeek/releases/latest/download/PetPeek-Portable.exe) |
-| **macOS 11+** | [Apple Silicon](https://github.com/SneakyTran/petpeek/releases/latest/download/PetPeek-mac-arm64.dmg) · [Intel](https://github.com/SneakyTran/petpeek/releases/latest/download/PetPeek-mac-x64.dmg) |
+| **macOS 11+** | [Any Mac (universal)](https://github.com/SneakyTran/petpeek/releases/latest/download/PetPeek-mac-universal.dmg) · [Apple Silicon](https://github.com/SneakyTran/petpeek/releases/latest/download/PetPeek-mac-arm64.dmg) · [Intel](https://github.com/SneakyTran/petpeek/releases/latest/download/PetPeek-mac-x64.dmg) |
 
 Other files and release notes are on the [releases page](https://github.com/SneakyTran/petpeek/releases/latest).
 
