@@ -119,7 +119,7 @@ function makeCats() {
       pose: 'center', poseUntil: 0, script: [], scriptT: 0, onHead: 0, closeAt: now + rnd(15, 30),
       el, stars, rotEl: el.querySelector('.rot'), sqEl: el.querySelector('.sq'), pl: el.querySelector('.pl'), pr: el.querySelector('.pr'),
       eyes: el.querySelector('.eyes'), dz: el.querySelector('.dz'), lidEl: el.querySelector('.lid'), face: el.querySelector('.face'), arcs: el.querySelector('.arcs'),
-      earL: el.querySelector('.earL'), earR: el.querySelector('.earR'), earW: [0, 0, 0], earV: [0, 0, 0], earIn: [...el.querySelectorAll('.ein')], turn: 0, headEl: el.querySelector('.head'), tilt: 0,
+      earL: [...el.querySelectorAll('.earL')], earR: [...el.querySelectorAll('.earR')], earW: [0, 0, 0, 0], earV: [0, 0, 0, 0], earIn: [...el.querySelectorAll('.ein')], turn: 0, headEl: el.querySelector('.head'), tilt: 0,
     });
   });
 }
@@ -314,6 +314,8 @@ function bigCat(c, now, dt) {
   }
   if (!knockedOff) c.flinched = false;
   c.onHead = onHead;
+  // after the 1.5 s look up, the ears fold (tips down) for as long as kittens sit on the head
+  c.earFold = onHead > 0 && now >= (c.headLookUntil || 0);
 
   let lidAmount = 0;
   if (c.script.length) {
@@ -489,35 +491,50 @@ function tiltHead(c, gx, gy, dt) {
   c.headEl.setAttribute('transform', `rotate(${c.tilt.toFixed(2)} 60 ${c.head ? 84 : 92})`);
 }
 
-// Ear keyframes for the LEFT ear (the right ear is mirrored), in big-head units, matched to the
-// reference video: [dx, dy, rotate, scaleX, scaleY] about the ear's pivot (low in its deep base, see
-// CAT_HEAD in assets.js), so the base always stays hidden behind the head.
-// Looking up: both ears stay upright, slide down the sides and lean out a little, tips near the eye tops.
-// Turn: the far ear tilts out about 30 degrees at the upper side (a proper ear, not a flat spike); the
-// near ear narrows and shows its back (inner colour fades). Dizzy: the ears droop out.
+// Ear keyframes for the LEFT ear (the right ear is mirrored), in big-head units:
+// [dx, dy, rotate, scaleX, scaleY] about the ear's pivot in the head corner (see CAT_HEAD in assets.js).
+// The vertical gaze drives one continuous blend: looking up (up) the ears go back and small, sliding
+// down beside the upper face; looking down (down) they perk up taller and a little inward.
+// fold: while kittens sit on the big cat's head (after its first 1.5 s look up) both ears flip over
+// (scaleY through 0, so the wide base never swings out of the head) and hang tips down and out.
+// Turn: up to half a turn the far ear tilts out at the upper side and the near ear narrows and shows
+// its back (inner colour fades). Toward a full turn the far ear flips the same way into a rounded fin
+// pointing straight out at eye level (full: a rotation about the ear base
+// centre, so the valley end stays inside the head), and the near ear tucks into the head (hide).
+// Dizzy: the ears droop out.
 // Weights are blended, so the rest pose (all weights 0) is unchanged.
-const EAR_KF = { up: [-3, 14, -10, 0.8, 1], far: [0, 6, -30, 1.05, 1.05], near: [3, 2, 6, 0.6, 1], droop: [-1, 8, -28, 0.95, 1] };
+const EAR_KF = {
+  up: [-3, 14, -10, 0.8, 1], down: [1, -3, 8, 0.95, 1.15], fold: [-8, 16, 38, 0.85, -0.9],
+  far: [0, 6, -30, 1.05, 1.05], full: [-8, 31, -58, 0.85, 0.85], near: [3, 2, 6, 0.6, 1], hide: [6, 6, 0, 0.05, 0.05],
+  droop: [-1, 8, -28, 0.95, 1],
+};
 function tiltEars(c, gy, dt) {
-  if (!c.earL) return;
+  if (!c.earL || !c.earL.length) return;
   // a soft spring (slightly underdamped) so the ears settle with a small bounce instead of snapping
-  const w = c.earW, v = c.earV, target = [Math.max(0, -gy), Math.max(-1, Math.min(1, c.turn)), c.dizzy ? 1 : 0];
+  const w = c.earW, v = c.earV;
+  const target = [Math.max(-1, Math.min(1, -gy)), Math.max(-1, Math.min(1, c.turn)), c.dizzy ? 1 : 0, c.earFold ? 1 : 0];
   const h = Math.min(dt, 0.05);
-  for (let j = 0; j < 3; j++) {
+  for (let j = 0; j < 4; j++) {
     v[j] += (120 * (target[j] - w[j]) - 13 * v[j]) * h;
     w[j] += v[j] * h;
   }
-  const [up, turn, droop] = w, ky = c.head ? 0.6 : 1; // kitten ears are short: slide them less
-  [c.earL, c.earR].forEach((e, i) => {
+  const [vert, turn, droop, fold] = w, ky = c.head ? 0.6 : 1; // kitten ears are short: slide them less
+  const free = (1 - Math.abs(turn)) * (1 - Math.min(1, Math.abs(fold)));
+  const whole = Math.max(0, Math.min(1, (Math.abs(turn) - 0.5) * 2)); // 0 up to half a turn, 1 at a full turn
+  [c.earL, c.earR].forEach((els, i) => {
     const side = i ? 1 : -1, far = (i ? -turn : turn) > 0 ? Math.abs(turn) : 0, near = far ? 0 : Math.abs(turn);
-    const q = { up: up * (1 - Math.abs(turn)), far, near, droop };
+    const q = { up: Math.max(0, vert) * free, down: Math.max(0, -vert) * free, fold: fold * (1 - whole),
+      far: far * (1 - whole), full: far && whole, near, hide: near && whole, droop };
     let dx = 0, dy = 0, r = 0, sx = 1, sy = 1;
     for (const key in EAR_KF) {
       const [x, y, rr, kx, kyy] = EAR_KF[key], a = q[key];
       dx += x * a; dy += y * a; r += rr * a; sx *= 1 + (kx - 1) * a; sy *= 1 + (kyy - 1) * a;
     }
-    const px = e.dataset.px, py = e.dataset.py;
-    e.setAttribute('transform', `translate(${(-side * dx).toFixed(2)} ${(dy * ky).toFixed(2)}) rotate(${(-side * r).toFixed(2)} ${px} ${py}) `
-      + `translate(${px} ${py}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-px} ${-py})`);
+    const px = els[0].dataset.px, py = els[0].dataset.py;
+    const tf = `translate(${(-side * dx).toFixed(2)} ${(dy * ky).toFixed(2)}) rotate(${(-side * r).toFixed(2)} ${px} ${py}) `
+      + `translate(${px} ${py}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-px} ${-py})`;
+    // the front ear and (stroked sets) its outline copy behind the head move together
+    for (const e of els) e.setAttribute('transform', tf);
     if (c.earIn[i]) c.earIn[i].setAttribute('opacity', (1 - near).toFixed(2));
   });
 }
