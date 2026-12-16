@@ -24,6 +24,20 @@
     const dx = x1 - x0, dy = y1 - y0, L = Math.hypot(dx, dy), nx = -dy / L * w, ny = dx / L * w, mx = (x0 + x1) / 2, my = (y0 + y1) / 2;
     return P(`M${n(x0)} ${n(y0)}Q${n(mx + nx)} ${n(my + ny)} ${n(x1)} ${n(y1)}Q${n(mx - nx)} ${n(my - ny)} ${n(x0)} ${n(y0)}Z`, fill, x);
   };
+  // Ear rig (see tiltEars/finMorph in pet.js): each ear is a .earL/.earR group with its pivot in data-px/py,
+  // the light inner ear (if any) carries class "ein", and paths that change shape on a full sideways turn carry
+  // data-fin, their side-profile shape in head units with the same path commands. A species' `rig` holds its
+  // ear keyframes (merged over the cat's EAR_KF) and flags.
+  const earG = (i, px, py, body) => `<g class="${i ? 'earR' : 'earL'}" data-px="${n(px)}" data-py="${n(py)}">${body}</g>`;
+  const fin = (d) => (d ? ` data-fin="${d}"` : '');
+  const mirD = (d) => { let k = 0; return d.replace(/-?\d+(\.\d+)?/g, (v) => (k++ % 2 ? v : String(n(120 - v)))); };
+  // ellipse as a 4-curve path (rotated by rot degrees), so round ears can morph
+  const ell = (cx, cy, rx, ry, rot = 0) => {
+    const c = Math.cos(rot * Math.PI / 180), s = Math.sin(rot * Math.PI / 180), k = 0.5523;
+    const p = (x, y) => `${n(cx + x * c - y * s)} ${n(cy + x * s + y * c)}`;
+    return `M${p(-rx, 0)}C${p(-rx, -k * ry)} ${p(-k * rx, -ry)} ${p(0, -ry)}C${p(k * rx, -ry)} ${p(rx, -k * ry)} ${p(rx, 0)}`
+      + `C${p(rx, k * ry)} ${p(k * rx, ry)} ${p(0, ry)}C${p(-k * rx, ry)} ${p(-rx, k * ry)} ${p(-rx, 0)}Z`;
+  };
   const PEAR = 'M60 84C41 84 32 102 30 120C28 137 35 146 47 146H73C85 146 92 137 90 120C88 102 79 84 60 84Z';
   const BARREL = 'M60 86C36 86 23 104 23 122C23 140 31 146 45 146H75C89 146 97 140 97 122C97 104 84 86 60 86Z';
   const feet = (s, c, rx = 9) => E(48, 144, rx, 4.5, c, st(s)) + E(72, 144, rx, 4.5, c, st(s));
@@ -41,10 +55,13 @@
     + line('M60 85V88M55 88.5Q57.5 91.5 60 88Q62.5 91.5 65 88.5', s.ol, 1.7);
   const capybara = {
     reachBig: [2.5, 1.5], reachSmall: [2, 1.2],
+    // tiny round ears: they wiggle and tuck (no side-profile morph)
+    rig: { kf: { up: [0, 3, -6, 1, 0.9], far: [0, 1, -14, 1, 1], near: [2, 1, 4, 0.8, 1], droop: [0, 3, -22, 1, 1],
+      full: [-1, 2, -20, 0.95, 1], hide: [3, 3, 0, 0.4, 0.4] } },
     head: (s, small) => {
-      const ear = (x) => C(x, 25, 9, s.fur, capyOl(s)) + C(x, 24, 4.5, s.earIn);
+      const ear = (x, i) => earG(i, x, 31, C(x, 25, 9, s.fur, capyOl(s)) + C(x, 24, 4.5, s.earIn, ' class="ein"'));
       const blush = (x, k) => E(x, 77, 7, 4, s.blush) + line(`M${x - 4 * k} 79.5l${2.5 * k} -5M${x} 79.5l${2.5 * k} -5M${x + 4 * k} 79.5l${2.5 * k} -5`, s.hatch, 1.3);
-      return ear(25) + ear(95)
+      return ear(25, 0) + ear(95, 1)
         + P('M60 20C88 20 108 24 112 44C116 62 114 82 102 93C92 101 76 102 60 102C44 102 28 101 18 93C6 82 4 62 8 44C12 24 32 20 60 20Z', s.fur, capyOl(s))
         + capySnout(s)
         + blush(17, 1) + blush(103, -1)
@@ -74,7 +91,11 @@
 
   // ---- hippo: round head, tiny ears, very wide muzzle with big nostrils ----
   const hippo = {
-    head: (s) => C(29, 20, 7, s.dark) + C(91, 20, 7, s.dark) + C(29, 21, 3.5, s.pink) + C(91, 21, 3.5, s.pink)
+    // tiny ears that wiggle and tuck (no side-profile morph)
+    rig: { kf: { up: [0, 3, -8, 1, 0.9], far: [0, 1, -16, 1, 1], near: [2, 1, 4, 0.8, 1], droop: [0, 3, -25, 1, 1],
+      full: [-1, 2, -22, 0.95, 1], hide: [3, 3, 0, 0.4, 0.4] } },
+    head: (s) => earG(0, 29, 25, C(29, 20, 7, s.dark) + C(29, 21, 3.5, s.pink, ' class="ein"'))
+      + earG(1, 91, 25, C(91, 20, 7, s.dark) + C(91, 21, 3.5, s.pink, ' class="ein"'))
       + P('M60 14C26 14 9 30 9 56C9 82 20 98 60 98C100 98 111 82 111 56C111 30 94 14 60 14Z', s.fur, st(s)),
     front: (s, small) => {
       const b = small ? 103 : 106;
@@ -88,16 +109,25 @@
   };
 
   // ---- fox: tall pointed ears with dark tips, white cheek ruff, bushy white-tipped tail ----
+  // tall pointed ears: on a full sideways turn the far ear narrows into its side profile and leans back
+  const foxTri = (tip, a, b) => {
+    const c = [(tip[0] + a[0] + b[0]) / 3, (tip[1] + a[1] + b[1]) / 3];
+    return { ear: [tip, a, b], inner: [tip, a, b].map((p) => lerp(c, p, 0.58)).map(([x, y]) => [x, y + 3]), dark: [tip, lerp(tip, a, 0.34), lerp(tip, b, 0.34)] };
+  };
   const foxEar = (s, small) => {
     const ty = small ? 6 : 1, big = s.bigEars;
-    const tip = big ? [3, ty] : [9, ty], a = big ? [12, 60] : [10, 50], b = big ? [54, 26] : [45, 22];
-    const c = [(tip[0] + a[0] + b[0]) / 3, (tip[1] + a[1] + b[1]) / 3];
-    const inner = [tip, a, b].map((p) => lerp(c, p, 0.58)).map(([x, y]) => [x, y + 3]);
-    const dark = s.tip ? [tip, lerp(tip, a, 0.34), lerp(tip, b, 0.34)] : null;
-    const one = (m) => P(poly(m([tip, a, b])), s.fur, st(s)) + P(poly(m(inner)), s.earIn) + (dark ? P(poly(m(dark)), s.tip) : '');
-    return one((p) => p) + one(mir);
+    const rest = foxTri(big ? [3, ty] : [9, ty], big ? [12, 60] : [10, 50], big ? [54, 26] : [45, 22]);
+    const side = small ? null : foxTri(big ? [0, -1] : [5, 0], big ? [12, 58] : [10, 48], big ? [48, 25] : [40, 22]);
+    const one = (m, i) => {
+      const f = (k) => fin(side && poly(m(side[k]))), pv = m([lerp(rest.ear[1], rest.ear[2], 0.5)])[0];
+      return earG(i, pv[0], pv[1], P(poly(m(rest.ear)), s.fur, st(s) + f('ear')) + P(poly(m(rest.inner)), s.earIn, ' class="ein"' + f('inner'))
+        + (s.tip ? P(poly(m(rest.dark)), s.tip, f('dark')) : ''));
+    };
+    return one((p) => p, 0) + one(mir, 1);
   };
   const fox = {
+    rig: { kf: { up: [-2, 6, -8, 0.9, 1], far: [0, 2, -14, 1, 1], near: [3, 1, 4, 0.7, 1], droop: [-2, 8, -28, 1, 1],
+      full: [0, 0, -10, 1, 1], hide: [4, 6, 0, 0.3, 0.3] } },
     head: (s, small) => foxEar(s, small)
       + P('M60 20C30 20 16 28 12 44L4 78L20 84C32 98 46 102 60 102C74 102 88 98 100 84L116 78L108 44C104 28 90 20 60 20Z', s.fur, st(s))
       + P('M5.5 77L10 54C16 80 34 92 60 92C86 92 104 80 110 54L114.5 77L99 83.5C88 97 74 101 60 101C46 101 32 97 21 83.5Z', s.belly),
@@ -115,10 +145,18 @@
     for (let i = 0; i < 16; i++) { const a = (i + k) / 16 * Math.PI * 2; o += C(60 + Math.cos(a) * dist, 60 + Math.sin(a) * dist, r, fill, x); }
     return o;
   };
+  // round ears inside the mane: on a full sideways turn the far ear narrows into an upright oval at the back
+  const lionEar = (s, small, i) => {
+    const m = i ? mirD : (d) => d, [x, y, R] = small ? [22, 25, 12] : [25, 30, 11];
+    const f = (d) => fin(!small && m(d));
+    return earG(i, i ? 120 - x : x, y + 8, P(m(ell(x, y, R, R)), s.fur, st(s) + f(ell(19, 30, 7, 11.5, -12)))
+      + P(m(ell(x, y + 1, R / 2, R / 2)), s.ear, ' class="ein"' + f(ell(20.5, 31.5, 3, 6, -12))));
+  };
   const lion = {
+    rig: { kf: { up: [-1, 5, -8, 0.95, 1], far: [0, 2, -15, 1, 1], near: [2, 1, 4, 0.75, 1], droop: [-1, 6, -30, 1, 1],
+      full: [-2, 3, -18, 1, 1], hide: [4, 5, 0, 0.3, 0.3] } },
     head: (s, small) => (small ? '' : outlined(s, (col, x) => maneRing(47, 11, 48, 0, col(s.mane), x)) + maneRing(40, 9, 42, 0.5, s.mane2, ''))
-      + (small ? C(22, 25, 12, s.fur, st(s)) + C(98, 25, 12, s.fur, st(s)) + C(22, 26, 6, s.ear) + C(98, 26, 6, s.ear)
-        : C(25, 30, 11, s.fur, st(s)) + C(95, 30, 11, s.fur, st(s)) + C(25, 31, 5.5, s.ear) + C(95, 31, 5.5, s.ear))
+      + lionEar(s, small, 0) + lionEar(s, small, 1)
       + (small ? E(60, 62, 53, 40, s.fur, st(s)) + P('M54 26h12M56 31h8', 'none', ` stroke="${s.spot}" stroke-width="3" stroke-linecap="round"`)
         : E(60, 64, 51, 38, s.fur)),
     front: (s) => C(52.5, 93, 8, s.belly) + C(67.5, 93, 8, s.belly)
@@ -129,17 +167,21 @@
   };
 
   // ---- dog: round face, long floppy ears, light muzzle with a tongue; marks per breed ----
-  const dogEar = (s) => {
-    const d = 'M28 15C11 9 0 22 2 45C3 63 9 73 17 70C23 66 23 44 32 21Z';
-    return P(d, s.ear, st(s)) + P(d, s.ear, st(s) + ' transform="matrix(-1 0 0 1 120 0)"');
-  };
+  // long floppy ears hanging in front of the head: they swing like pendulums from the top (never fold);
+  // on a full sideways turn the far ear swings out and hangs as a narrower, longer lobe
+  const DOG_EAR = 'M28 15C11 9 0 22 2 45C3 63 9 73 17 70C23 66 23 44 32 21Z', DOG_FIN = 'M28 16C16 11 6 24 7 48C8 68 12 78 18 75C22 71 22 47 31 22Z';
+  const dogEar = (s, small) => earG(0, 27, 17, P(DOG_EAR, s.ear, st(s) + fin(!small && DOG_FIN)))
+    + earG(1, 93, 17, P(mirD(DOG_EAR), s.ear, st(s) + fin(!small && mirD(DOG_FIN))));
   const dog = {
-    head: (s) => P('M60 12C24 12 10 26 10 54C10 84 26 100 60 100C94 100 110 84 110 54C110 26 96 12 60 12Z', s.fur, st(s))
+    // the ears hang below their pivot, so swinging out is a positive (clockwise for the left ear) rotation
+    rig: { kf: { up: [0, -1, 10, 1, 0.95], far: [-2, 0, 12, 1, 1], near: [3, 0, -6, 0.85, 1], droop: [-2, 2, 25, 1, 1],
+      full: [-4, 2, 10, 1, 1], hide: [4, 4, 0, 0.3, 0.3] } },
+    head: (s, small) => P('M60 12C24 12 10 26 10 54C10 84 26 100 60 100C94 100 110 84 110 54C110 26 96 12 60 12Z', s.fur, st(s))
       + (s.cheeks ? P('M12 66C18 90 38 99 60 99C82 99 102 90 108 66C98 86 80 92 60 92C40 92 22 86 12 66Z', s.cheeks) : '')
       + (s.blaze ? P('M56 13H64L67 36H53Z', s.blaze) : '')
       + (s.brows ? E(32, 26, 6, 3.8, s.brows) + E(88, 26, 6, 3.8, s.brows) : '')
       + (s.spots ? C(47, 21, 4.5, s.spots) + C(76, 18, 3.5, s.spots) + C(95, 30, 3, s.spots) + C(62, 24, 2.5, s.spots) : '')
-      + dogEar(s),
+      + dogEar(s, small),
     front: (s) => E(60, 94, 16, 9, s.muzzle) + E(60, 100, 3.6, 3.4, '#E8737A')
       + P('M52.5 86Q60 82 67.5 86Q66.5 92 60 93Q53.5 92 52.5 86Z', s.nose)
       + line('M60 93V96.5M54 97Q57 99 60 96.5Q63 99 66 97', s.nose, 1.5),
@@ -154,10 +196,14 @@
   // ---- parrot: round head, feather crest, hooked beak, wings and long tail feathers ----
   const crest = (s, small) => {
     const top = small ? 5 : 0;
-    if (s.tallCrest) return leaf(66, 22, 34, top + 4, 9, s.crest) + leaf(63, 21, 46, top, 9, s.crest2 || s.crest) + leaf(60, 21, 60, top + 4, 8, s.crest);
-    return leaf(57, 22, 40, top + 7, 10, s.crest) + leaf(63, 22, 80, top + 7, 10, s.crest) + leaf(60, 22, 59, top, 11, s.crest2 || s.crest);
+    // no ears: the two outer crest feathers ride the ear weights (earL/earR), the middle one stays put
+    if (s.tallCrest) return earG(0, 66, 22, leaf(66, 22, 34, top + 4, 9, s.crest)) + leaf(63, 21, 46, top, 9, s.crest2 || s.crest) + earG(1, 60, 21, leaf(60, 21, 60, top + 4, 8, s.crest));
+    return earG(0, 57, 22, leaf(57, 22, 40, top + 7, 10, s.crest)) + earG(1, 63, 22, leaf(63, 22, 80, top + 7, 10, s.crest)) + leaf(60, 22, 59, top, 11, s.crest2 || s.crest);
   };
   const parrot = {
+    // crest feathers lean back on a look up, fan out on a turn and flop on dizzy; the near one never hides
+    rig: { keepNear: true, kf: { up: [0, 2, -12, 1, 1], far: [0, 0, -10, 1, 1], near: [0, 0, 6, 1, 1], droop: [0, 2, -25, 1, 1],
+      full: [0, 0, -18, 1, 1], hide: [0, 0, 8, 1, 1] } },
     head: (s, small) => crest(s, small) + E(60, 60, 54, 44, s.fur, st(s))
       + (s.mask ? E(34, 65, 28, 34, s.mask) + E(86, 65, 28, 34, s.mask) : '')
       + (s.cheek ? C(14, 84, 7.5, s.cheek) + C(106, 84, 7.5, s.cheek) : '')

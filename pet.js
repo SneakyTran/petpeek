@@ -14,8 +14,8 @@ const PROPS = window.ASSETS.props;
 
 // eye: [left x, right x, y] in SVG units; reach: how far the pupil can travel inside the white;
 // lid: eyelid centre y when open / fully closed.
-const BIG = { s: 2, head: false, im: 0.25, w: 116, h: 146, ox: 6, oy: 12, vw: 128, vh: 160, ex: [35, 85, 62], reach: [9.5, 14.5], lid: [-12, 52] };
-const HEAD = { s: 1, head: true, im: 1, w: 56, h: 44, ox: 4, oy: 8, vw: 64, vh: 53.3, ex: [36, 84, 58], reach: [9, 9], lid: [-9, 41] };
+const BIG = { s: 2, head: false, im: 0.25, w: 116, h: 146, ox: 6, oy: 12, vw: 128, vh: 160, ex: [35, 85, 62], reach: [7, 11.5], lid: [-12, 52] };
+const HEAD = { s: 1, head: true, im: 1, w: 56, h: 44, ox: 4, oy: 8, vw: 64, vh: 53.3, ex: [36, 84, 58], reach: [6.5, 6.5], lid: [-9, 41] };
 
 // Overall size of the cats (1 = original artboard size); furniture is drawn a bit larger.
 const K = CFG.size || 0.6, FK = K * 1.3;
@@ -103,7 +103,7 @@ function makeCats() {
     const el = document.createElement('div');
     el.className = 'cat';
     el.innerHTML = `<div class="rot" style="width:${t.vw}px;height:${t.vh}px"><div class="sq" style="width:${t.vw}px;height:${t.vh}px;transform-origin:50% 100%">`
-      + `<svg viewBox="${t.head ? '0 0 120 100' : '0 0 120 150'}" width="${t.vw}" height="${t.vh}">${t.head ? window.ASSETS.smallHead(SET, id) : window.ASSETS.body(SET) + window.ASSETS.bigHead(SET, id)}</svg></div></div>`;
+      + `<svg style="overflow:visible" viewBox="${t.head ? '0 0 120 100' : '0 0 120 150'}" width="${t.vw}" height="${t.vh}">${t.head ? window.ASSETS.smallHead(SET, id) : window.ASSETS.body(SET) + window.ASSETS.bigHead(SET, id)}</svg></div></div>`;
     const stars = document.createElement('div');
     stars.className = 'stars';
     stars.innerHTML = SPARK(18, 10, 0) + SPARK(34, 0, -0.25) + SPARK(50, 12, -0.5);
@@ -119,6 +119,7 @@ function makeCats() {
       pose: 'center', poseUntil: 0, script: [], scriptT: 0, onHead: 0, closeAt: now + rnd(15, 30),
       el, stars, rotEl: el.querySelector('.rot'), sqEl: el.querySelector('.sq'), pl: el.querySelector('.pl'), pr: el.querySelector('.pr'),
       eyes: el.querySelector('.eyes'), dz: el.querySelector('.dz'), lidEl: el.querySelector('.lid'), face: el.querySelector('.face'), arcs: el.querySelector('.arcs'),
+      earL: el.querySelector('.earL'), earR: el.querySelector('.earR'), hb: [...el.querySelectorAll('.hb')], hbW: -1, earW: [0, 0, 0], earV: [0, 0, 0], wholeW: 0, wholeV: 0, earIn: [...el.querySelectorAll('.ein')], ...earRig(SET), turn: 0, headEl: el.querySelector('.head'), tilt: 0,
     });
   });
 }
@@ -279,14 +280,19 @@ const restingOn = (top, bot) => overlapX(top, bot) > 2 && Math.abs(top.y + top.h
 const POSES = {
   center: { g: [0, 0.25] }, up: { g: [0, -1] }, left: { g: [-1, 0] }, right: { g: [1, 0] },
   downleft: { g: [-0.72, 0.7] }, downright: { g: [0.72, 0.7] },
-  turnL: { g: [-1, 0.15], face: -13 }, turnR: { g: [1, 0.15], face: 13 }, wide: { g: [0, 0], scale: 1.07 },
+  turnL: { g: [-1, 0.15], face: -13 }, turnR: { g: [1, 0.15], face: 13 },
+  // head turned fully sideways: face pushed to the edge, far ear sticks out as a fin at eye level
+  fullL: { g: [-1, 0.1], face: -20 }, fullR: { g: [1, 0.1], face: 20 }, wide: { g: [0, 0], scale: 1.07 },
 };
-const IDLE_POSES = ['center', 'center', 'left', 'right', 'up', 'turnL', 'turnR', 'downleft', 'downright'];
+const IDLE_POSES = ['center', 'center', 'left', 'right', 'up', 'turnL', 'turnR', 'fullL', 'fullR', 'downleft', 'downright'];
 
 function poseToward(dx, dy, near) {
   if (Math.hypot(dx, dy) < near) return 'center';
   if (dy < 0 && Math.abs(dx) < -dy) return 'up';
-  if (Math.abs(dx) > Math.abs(dy) * 1.2) return dx < 0 ? (Math.random() < 0.4 ? 'turnL' : 'left') : (Math.random() < 0.4 ? 'turnR' : 'right');
+  if (Math.abs(dx) > Math.abs(dy) * 1.2) {
+    const roll = Math.random();
+    return dx < 0 ? (roll < 0.15 ? 'fullL' : roll < 0.45 ? 'turnL' : 'left') : (roll < 0.15 ? 'fullR' : roll < 0.45 ? 'turnR' : 'right');
+  }
   return dx < 0 ? 'downleft' : 'downright';
 }
 
@@ -304,7 +310,8 @@ function bigCat(c, now, dt) {
   const knockedOff = cats.find((k) => k.head && k.hit && k.wasOnHead);
   for (const k of cats) if (k.head) k.wasOnHead = !k.hit && overlapX(k, c) > 0 && k.y + k.h <= c.y + 5 && k.support;
   // events: a kitten lands on the head -> wide eyes; kittens knocked off -> flinch, then look at them
-  if (onHead > c.onHead && !c.script.length) c.script = [['wide', 0.12]];
+  // a kitten landing on the head gets a quick wide-eyed look up (1.5 s), then the big cat goes back to normal
+  if (onHead > c.onHead) { c.headLookUntil = now + 1.5; if (!c.script.length) c.script = [['wide', 0.12]]; }
   if (knockedOff && !c.flinched) {
     c.flinched = true;
     c.script = [['closed', 0.2], ['half', 0.05], ['wide', 0.1], ['closed', 0.13], ['look', 2.0, knockedOff]];
@@ -324,8 +331,14 @@ function bigCat(c, now, dt) {
     if (c.scriptT >= dur) { c.script.shift(); c.scriptT = 0; c.poseUntil = 0; }
   } else {
     const held = drag && cats[drag.id].head ? cats[drag.id] : null;
-    const above = held && held.y < c.y && Math.abs(held.x + held.w / 2 - (c.x + c.w / 2)) < c.w * 1.5;
-    if (onHead || above) { if (c.pose !== 'up') setPose(c, 'up', now, 0.4); }
+    if (held) {
+      // eyes (and a little of the face) follow the kitten the user is carrying, smoothly
+      const dx = held.x + held.w / 2 - cx, dy = held.y + held.h / 2 - cy, len = Math.hypot(dx, dy) || 1;
+      const near = Math.min(1, len / (60 * K));
+      c.pose = 'follow'; c.poseUntil = now + 0.3;
+      c.gazeTarget = [dx / len * near, dy / len * near];
+      c.followFace = Math.max(-1, Math.min(1, dx / (160 * K))) * 9;
+    } else if (now < (c.headLookUntil || 0)) { if (c.pose !== 'up') setPose(c, 'up', now, 0.4); }
     else if (now > c.poseUntil) {
       const active = now - lastMove < IDLE_AFTER && ptr;
       const name = active ? poseToward(ptr[0] - cx, ptr[1] - cy, 40 * K) : IDLE_POSES[Math.floor(Math.random() * IDLE_POSES.length)];
@@ -337,9 +350,14 @@ function bigCat(c, now, dt) {
   c.gaze[0] += (c.gazeTarget[0] - c.gaze[0]) * k;
   c.gaze[1] += (c.gazeTarget[1] - c.gaze[1]) * k;
   const p = POSES[c.pose] || POSES.center;
-  c.faceX = (c.faceX || 0) + ((p.face || 0) - (c.faceX || 0)) * k;
+  const faceTo = c.pose === 'follow' ? (c.followFace || 0) : (p.face || 0);
+  c.faceX = (c.faceX || 0) + (faceTo - (c.faceX || 0)) * k;
   c.faceS = (c.faceS || 1) + ((p.scale || 1) - (c.faceS || 1)) * k;
-  c.face.setAttribute('transform', `translate(${(60 + c.faceX).toFixed(2)} 62) scale(${c.faceS.toFixed(3)}) translate(-60 -62)`);
+  // a turned face is also squeezed sideways, like features on a sphere seen at an angle
+  c.turn = c.faceX / 13;
+  // looking up lifts the face toward the top of the head, like the reference
+  c.faceY = (c.faceY || 0) + (-8 * Math.max(0, -c.gaze[1]) - (c.faceY || 0)) * k;
+  c.face.setAttribute('transform', `translate(${(60 + c.faceX).toFixed(2)} ${(62 + c.faceY).toFixed(2)}) scale(${(c.faceS * (1 - 0.12 * Math.abs(c.turn))).toFixed(3)} ${c.faceS.toFixed(3)}) translate(-60 -62)`);
 
   // quick blink (1 frame shut, 0.13 s hold), and now and then a contented 1.4 s close
   if (c.blinkT < 0 && !c.script.length) {
@@ -458,6 +476,137 @@ function behave(c, now, dt) {
   c.pr.setAttribute('transform', fit(gx * ax - conv, gy * ay));
   c.lidEl.setAttribute('cy', (c.lid[0] + (c.lid[1] - c.lid[0]) * lidAmount).toFixed(2));
   if (c.arcs) c.arcs.style.display = lidAmount >= 0.99 && !c.dizzy ? '' : 'none';
+  if (c.head) {
+    // kittens turn their face a little toward where they look
+    c.turn = gx * 0.5;
+    c.face.setAttribute('transform', `translate(${(60 + gx * 4).toFixed(2)} ${(58 - 5 * Math.max(0, -gy)).toFixed(2)}) scale(${(1 - 0.1 * Math.abs(c.turn)).toFixed(3)} 1) translate(-60 -58)`);
+  }
+  tiltEars(c, gy, dt);
+  tiltHead(c, gx, gy, dt);
+}
+
+// Looking diagonally tilts the whole head toward that side: down-left dips the left cheek,
+// up-left lifts it, like the head rolling on the neck.
+function tiltHead(c, gx, gy, dt) {
+  if (!c.headEl) return;
+  const target = Math.max(-10, Math.min(10, gx * gy * 18 + c.turn * 2));
+  c.tilt += (target - c.tilt) * Math.min(1, dt * 12);
+  // fully turned sideways (seen from the front) the head reads narrower; its height stays
+  const k = c.head ? 0 : ease(Math.max(0, Math.min(1, c.wholeW || 0)));
+  const py = c.head ? 84 : 92, sc = k ? ` translate(60 ${py}) scale(${(1 - 0.06 * k).toFixed(3)} 1) translate(-60 -${py})` : '';
+  c.headEl.setAttribute('transform', `rotate(${c.tilt.toFixed(2)} 60 ${py})${sc}`);
+}
+
+// Ear keyframes for the LEFT ear (the right ear is mirrored), in big-head units, matched to the
+// reference video: [dx, dy, rotate, scaleX, scaleY] about the ear's pivot (low in its deep base, see
+// CAT_HEAD in assets.js), so the base always stays hidden behind the head.
+// Looking up: both ears stay upright, slide down the sides and lean out a little, tips near the eye tops.
+// Turn: the far ear tilts out about 30 degrees at the upper side (a proper ear, not a flat spike); the
+// near ear narrows and shows its back (inner colour fades). Dizzy: the ears droop out.
+// Weights are blended, so the rest pose (all weights 0) is unchanged.
+// full: far ear on a fully turned head, down at eye level pointing straight out; hide: the near ear tucks away
+// The full-turn blend has its own softer spring (it lags the head a little and overshoots slightly), its
+// rotation leads its slide so the ear travels on a curve, and the inner ear shrinks toward its base so a
+// broad dark rim shows around it, like the reference fin.
+const WHOLE_SPRING = [70, 10], INNER_FULL = [[22, 34], [98, 34], 0];
+const ease = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
+const EAR_KF = { up: [-3, 14, -10, 0.8, 1], far: [0, 6, -30, 1.05, 1.05], near: [3, 2, 6, 0.6, 1], droop: [-1, 8, -28, 0.95, 1],
+  full: [-4, 11, -100, 1, 1], hide: [4, 6, 0, 0.3, 0.3] };
+// Other species bring their own ear rig (species.js `rig`): keyframes merged over EAR_KF, keepNear (the near
+// "ear" never hides, e.g. parrot crest feathers), and full-turn shapes on their paths' data-fin attributes.
+function earRig(set) {
+  const r = set && set.rig;
+  return r ? { kf: Object.assign({}, EAR_KF, r.kf), rigged: true, keepNear: !!r.keepNear } : { kf: EAR_KF, rigged: false, keepNear: false };
+}
+function tiltEars(c, gy, dt) {
+  if (!c.earL) return;
+  const KF = c.kf || EAR_KF;
+  // a soft spring (slightly underdamped) so the ears settle with a small bounce instead of snapping
+  const w = c.earW, v = c.earV, target = [Math.max(0, -gy), Math.max(-1.7, Math.min(1.7, c.turn)), c.dizzy ? 1 : 0];
+  const h = Math.min(dt, 0.05);
+  for (let j = 0; j < 3; j++) {
+    v[j] += (120 * (target[j] - w[j]) - 13 * v[j]) * h;
+    w[j] += v[j] * h;
+  }
+  const [up, turn, droop] = w, ky = c.head ? 0.6 : 1; // kitten ears are short: slide them less
+  // past a normal turn (|turn| > 1, the fullL/fullR poses) the ears blend into the full-turn keyframes
+  const wTarget = Math.max(0, Math.min(1, (Math.abs(turn) - 1) / 0.53));
+  c.wholeV = (c.wholeV || 0) + (WHOLE_SPRING[0] * (wTarget - (c.wholeW || 0)) - WHOLE_SPRING[1] * (c.wholeV || 0)) * h;
+  c.wholeW = (c.wholeW || 0) + c.wholeV * h;
+  const whole = Math.max(0, Math.min(1, c.wholeW)), spin = Math.max(0, c.wholeW); // spin keeps the overshoot
+  const slide = ease(whole), lead = Math.min(1.15, spin * (2 - Math.min(1, spin))); // rotation leads, slide eases in/out
+  // the head keeps its shape on a full turn (the round morph read as a deformed head); roundHead stays unused
+  [c.earL, c.earR].forEach((e, i) => {
+    const side = i ? 1 : -1, t = Math.min(1, Math.abs(turn));
+    const isFar = (i ? -turn : turn) > 0, far = isFar ? t : 0, near = isFar ? 0 : t;
+    const q = { up: up * (1 - t), far: far * (1 - slide), near: near * (1 - whole), droop, full: isFar ? slide : 0, hide: isFar ? 0 : Math.min(1, whole * 3) };
+    const qr = { far: far * (1 - Math.min(1, lead)), full: isFar ? lead : 0 }; // rotation/scale weights where they differ
+    let dx = 0, dy = 0, r = 0, sx = 1, sy = 1;
+    for (const key in KF) {
+      const [x, y, rr, kx, kyy] = KF[key], a = q[key], b = key in qr ? qr[key] : a;
+      dx += x * a; dy += y * a; r += rr * b; sx *= 1 + (kx - 1) * b; sy *= 1 + (kyy - 1) * b;
+    }
+    const px = e.dataset.px, py = e.dataset.py;
+    e.setAttribute('transform', `translate(${(-side * dx).toFixed(2)} ${(dy * ky).toFixed(2)}) rotate(${(-side * r).toFixed(2)} ${px} ${py}) `
+      + `translate(${px} ${py}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-px} ${-py})`);
+    if (c.earIn[i]) {
+      c.earIn[i].setAttribute('opacity', (1 - near).toFixed(2));
+      // fully turned, the far ear's light inner shrinks toward its base: a broad dark rim around it
+      const k = isFar ? 1 - INNER_FULL[2] * whole : 1, [ix, iy] = INNER_FULL[i];
+      c.earIn[i].setAttribute('transform', k === 1 ? '' : `translate(${ix} ${iy}) scale(${k.toFixed(3)}) translate(${-ix} ${-iy})`);
+    }
+    if (!c.head) finMorph(c, e, i, isFar ? slide : 0);
+    e.style.opacity = isFar || c.keepNear ? '' : Math.max(0, 1 - whole * 3).toFixed(2); // the near ear is gone early: no sliver over the rounding head
+  });
+}
+
+// Fully turned, the far ear rotates (EAR_KF.full) and its petal morphs into the fin (CAT_HEAD.big.fin): ear,
+// its clip, the light inner and the outline edge all share their path commands, so their numbers interpolate.
+// The fin is drawn in head units, so it is first mapped back through the inverse of the full-turn transform
+// into the ear's own frame; at a full turn the transformed ear then lands exactly on the drawn fin.
+const NUMS = /-?\d+(\.\d+)?/g;
+function finMorph(c, e, i, k) {
+  k = Math.round(k * 50) / 50;
+  if (k === e._finK) return;
+  e._finK = k;
+  if (!e._fin) {
+    const H = window.ASSETS.CAT_HEAD.big, parts = [], side = i ? 1 : -1, px = +e.dataset.px, py = +e.dataset.py;
+    const [dx, dy, rr] = (c.kf || EAR_KF).full, th = side * rr * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+    // inverse of translate(-side*dx, dy) rotate(-side*rr, px, py), applied to each x y pair
+    const local = (d) => {
+      const v = d.match(NUMS).map(Number), o = [];
+      for (let k = 0; k < v.length; k += 2) {
+        const ux = v[k] + side * dx - px, uy = v[k + 1] - dy - py;
+        o.push(ux * cs - uy * sn + px, ux * sn + uy * cs + py);
+      }
+      let n = 0;
+      return d.replace(NUMS, () => o[n++].toFixed(2));
+    };
+    const add = (el, from, to) => { if (el) parts.push({ el, from, a: from.match(NUMS).map(Number), b: to.match(NUMS).map(Number) }); };
+    // rigged species: every path with a data-fin target morphs (none: the ear only moves)
+    if (c.rigged) for (const el of e.querySelectorAll('[data-fin]')) add(el, el.getAttribute('d'), local(el.dataset.fin));
+    else {
+      add(e.querySelector('.ep'), H.ear[i], local(H.fin.ear[i]));
+      add(e.parentNode.querySelector('.ep' + i), H.ear[i], local(H.fin.ear[i]));
+      add(e.querySelector('.ein'), H.inner[i], local(H.fin.inner[i]));
+      add(e.querySelector('.eg'), H.edge[i], local(H.fin.edge[i]));
+    }
+    e._fin = parts;
+  }
+  for (const p of e._fin) { let n = 0; p.el.setAttribute('d', p.from.replace(NUMS, () => { const v = p.a[n] + (p.b[n] - p.a[n]) * k; n++; return v.toFixed(2); })); }
+}
+
+// Fully turned, the big cat's head (and the clip its patches use) morphs into a rounder shape.
+const HEAD_NUMS = (d) => d.match(/-?\d+(\.\d+)?/g).map(Number);
+const HEAD_A = HEAD_NUMS(window.ASSETS.CAT_HEAD.big.body), HEAD_B = HEAD_NUMS(window.ASSETS.CAT_HEAD.big.round);
+function roundHead(c, k) {
+  if (c.head || !c.hb.length) return;
+  k = Math.round(k * 50) / 50;
+  if (k === c.hbW) return;
+  c.hbW = k;
+  let n = 0;
+  const d = window.ASSETS.CAT_HEAD.big.body.replace(/-?\d+(\.\d+)?/g, () => { const v = HEAD_A[n] + (HEAD_B[n] - HEAD_A[n]) * k; n++; return v.toFixed(2); });
+  for (const p of c.hb) p.setAttribute('d', d);
 }
 
 function render(now, dt) {

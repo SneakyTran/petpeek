@@ -106,8 +106,8 @@ window.ASSETS = {
    "white": "#ECEDE4",
    "tail": "#5A4436",
    "feet": "#5A4436",
-   "bighead": "<path d=\"M8 6L27 13L22 30Z\" fill=\"#5A4436\"/><path d=\"M112 6L93 13L98 30Z\" fill=\"#5A4436\"/><ellipse cx=\"60\" cy=\"64\" rx=\"53\" ry=\"33\" fill=\"#7A5E4C\"/>",
-   "smallhead": "<path d=\"M14 14L31 19L22 28Z\" fill=\"#5A4436\"/><path d=\"M106 14L89 19L98 28Z\" fill=\"#5A4436\"/><ellipse cx=\"60\" cy=\"60\" rx=\"51\" ry=\"30\" fill=\"#7A5E4C\"/>",
+   "bighead": "<path d=\"M8 6L27 13L28 13L22.9 17.3L17.6 22.3Z\" fill=\"#5A4436\"/><path d=\"M112 6L93 13L92 13L97.1 17.3L102.4 22.3Z\" fill=\"#5A4436\"/><ellipse cx=\"60\" cy=\"64\" rx=\"53\" ry=\"33\" fill=\"#7A5E4C\"/>",
+   "smallhead": "<path d=\"M14 14L31 19L32 19L26.7 20.5L19.5 23.4Z\" fill=\"#5A4436\"/><path d=\"M106 14L89 19L88 19L93.3 20.5L100.5 23.4Z\" fill=\"#5A4436\"/><ellipse cx=\"60\" cy=\"60\" rx=\"51\" ry=\"30\" fill=\"#7A5E4C\"/>",
    "bodyx": "",
    "top": "",
    "smalltop": "",
@@ -284,28 +284,71 @@ window.ASSETS = {
       + lid(s, id, e.clip) + (e.over || '')
       + (small ? '' : `<g class="arcs" style="display:none">${e.arcs || ''}</g>`) + `</g>`;
   };
-  ASSETS.bigHead = (s, id) => {
+  // Cat head with separate ears, so they can tilt like a turning 3D head (.earL/.earR, rotated
+  // by pet.js around their base). The set's overlay (stripes, patches) is clipped into the body and
+  // into each ear, so patches move with the ear they sit on. At rest it matches the one-piece head.
+  const CAT_HEAD = {
+    // Ears are soft petals: convex curved outer edge, rounded tip, and a fur-coloured band only along the top
+    // edge; the light inner ear (clipped to the ear) fills everything below it, right out to the outer edge, and a deep rounded
+    // base that stays hidden behind the head in every pose (so no straight edge ever shows).
+    big: { body: 'M5 42C8 36 16 22 28 13Q60 10 92 13C104 22 112 36 115 42C116.4 45 116 48 116 52C116 80 94 98 60 98C26 98 4 80 4 52C4 48 3.6 45 5 42Z',
+      // a round version of the same path (same commands), blended in by pet.js when the head turns fully sideways
+      round: 'M5 46C8 28 30 12 50 11Q60 10 70 11C90 12 112 28 115 46C115.4 48.4 116 49.5 116 52C116 80 94 98 60 98C26 98 4 80 4 52C4 49.5 4.6 48.4 5 46Z',
+      ear: ['M5 46C2 34 2 18 5 9Q6 4 11 5C18 6 24 9 29 13L33 34L29 54C25 60 19 60 14 58Z', 'M115 46C118 34 118 18 115 9Q114 4 109 5C102 6 96 9 91 13L87 34L91 54C95 60 101 60 106 58Z'],
+      edge: ['M29 13C24 9 18 6 11 5Q6 4 5 9C2 18 2 34 5 46L14 58', 'M91 13C96 9 102 6 109 5Q114 4 115 9C118 18 118 34 115 46L106 58'],
+      inner: ['M-4 64L-4 15L3 15Q8 10 14 11C20 12 26 15 31 19L38 64Z', 'M124 64L124 15L117 15Q112 10 106 11C100 12 94 15 89 19L82 64Z'], pivot: [[16, 40], [104, 40]] },
+    small: { body: 'M8 32C10 28 20 22 32 19Q60 15 88 19C100 22 110 28 112 32C116 44 116 70 108 84C100 96 80 98 60 98C40 98 20 96 12 84C4 70 4 44 8 32Z',
+      ear: ['M7 36C8 26 11 17 14 13Q16 10 19 11C24 13 29 16 33 19L34 34L30 46C26 50 20 50 14 46Z', 'M113 36C112 26 109 17 106 13Q104 10 101 11C96 13 91 16 87 19L86 34L90 46C94 50 100 50 106 46Z'],
+      edge: ['M33 19C29 16 24 13 19 11Q16 10 14 13C11 17 8 26 7 36L14 46', 'M87 19C91 16 96 13 101 11Q104 10 106 13C109 17 112 26 113 36L106 46'],
+      inner: ['M-4 52L-4 18L10 18Q18 12.5 24 15Q29 17 36 22L38 52Z', 'M124 52L124 18L110 18Q102 12.5 96 15Q91 17 84 22L82 52Z'], pivot: [[19, 34], [101, 34]] },
+  };
+
+  // Ears sit behind the head, so a folded ear hides its base and only the tip shows.
+  // the inner ear sits in a group that carries the ear clip, so pet.js can scale the inner path inside the ear
+  const catHead = (s, id, small) => {
+    const h = CAT_HEAD[small ? 'small' : 'big'], over = (small ? s.smallhead : s.bighead) || '';
+    const clip = (cid, d, cls) => `<clipPath id="${cid}"><path${cls ? ` class="${cls}"` : ''} d="${d}"/></clipPath>`;
+    const edge = s.stroke ? (i) => `<path class="eg" d="${h.edge[i]}" fill="none" stroke="${s.stroke}" stroke-width="2.5" stroke-linejoin="round"/>` : () => '';
+    const ear = (i) => `<g class="${i ? 'earR' : 'earL'}" data-px="${h.pivot[i][0]}" data-py="${h.pivot[i][1]}"><path class="ep" d="${h.ear[i]}" fill="${s.fur}"/>`
+      + (over ? `<g clip-path="url(#${id}-e${i})">${over}</g>` : '') + `<g clip-path="url(#${id}-e${i})"><path class="ein" d="${h.inner[i]}" fill="${s.ear}"/></g>${edge(i)}</g>`;
+    return `<defs>${clip(id + '-b', h.body, 'hb')}${clip(id + '-e0', h.ear[0], 'ep0')}${clip(id + '-e1', h.ear[1], 'ep1')}</defs>`
+      + ear(0) + ear(1) + `<path class="hb" d="${h.body}" fill="${s.fur}"${st(s)}/>` + (over ? `<g clip-path="url(#${id}-b)">${over}</g>` : '');
+  };
+  // Fin shapes for the far ear on a fully turned big head (left ear; the right one is mirrored), drawn where
+  // they appear on the head (head units, as in the reference video): the ear has swung round to the side of
+  // the head at eye level, its convex upper edge flows out of the head outline and curls DOWN into a soft
+  // tip, and a small light inner sits at the lower root, leaving a broad dark rim along the top and tip.
+  // Same path commands as ear/inner/edge, point for point (the outer edge becomes the lower edge, the inner
+  // edge the upper edge, as for an ear rotated forward), so pet.js can morph into them; pet.js maps them
+  // into the ear's own (rotated) frame, so the morph only refines the shape while the ear really rotates.
+  const finL = { ear: 'M6 77C-2 76 -12 73 -18 70Q-23 68 -22 64C-17 52 -4 39 12 32L24 43L24 67C20 75 14 78 9 78Z',
+    inner: 'M10 83L-14 73L-14 68Q-9 59 -2 55C4 52 10 50 16 50L16 83Z',
+    edge: 'M12 32C-4 39 -17 52 -22 64Q-23 68 -18 70C-12 73 -2 76 6 77L9 78' };
+  const mirrorX = (d) => { let n = 0; return d.replace(/-?\d+(\.\d+)?/g, (v) => (n++ % 2 ? v : String(120 - Number(v)))); };
+  CAT_HEAD.big.fin = ['ear', 'inner', 'edge'].reduce((o, k) => (o[k] = [finL[k], mirrorX(finL[k])], o), {});
+  ASSETS.CAT_HEAD = CAT_HEAD;
+  ASSETS.bigHead = (s, id) => `<g class="head">${bigHeadInner(s, id)}</g>`;
+  const bigHeadInner = (s, id) => {
     const ring = s.stroke || INK;
     if (s.eyes) return s.head(s, false) + `<g class="face">${customEyes(s, false, id)}${s.front ? s.front(s, false) : ''}</g>` + (s.top || '');
-    return (s.head ? s.head(s, false) : `<path d="M5 4L27 13Q60 10 93 13L115 4C116 22 116 36 115 52C113 82 94 98 60 98C26 98 7 82 5 52C4 36 4 22 5 4Z" fill="${s.fur}"${st(s)}/>`
-      + `<path d="M8 9L22 14L8 32Z" fill="${s.ear}"/><path d="M112 9L98 14L112 32Z" fill="${s.ear}"/>` + (s.bighead || ''))
+    return (s.head ? s.head(s, false) : catHead(s, id, false))
       + `<g class="face"><ellipse cx="35" cy="62" rx="23" ry="30" fill="${s.white}" stroke="${ring}" stroke-width="1.5"/><ellipse cx="85" cy="62" rx="23" ry="30" fill="${s.white}" stroke="${ring}" stroke-width="1.5"/>`
-      + `<g class="eyes"><g class="pl"><ellipse cx="35" cy="62" rx="13.5" ry="15.5" fill="${INK}"/></g><g class="pr"><ellipse cx="85" cy="62" rx="13.5" ry="15.5" fill="${INK}"/></g></g>`
-      + `<g class="dz" style="display:none"><g class="pup"><ellipse cx="35" cy="64" rx="13" ry="15" fill="${INK}"/><ellipse cx="85" cy="64" rx="13" ry="15" fill="${INK}"/></g></g>`
+      + `<g class="eyes"><g class="pl"><ellipse cx="35" cy="62" rx="16" ry="18.5" fill="${INK}"/></g><g class="pr"><ellipse cx="85" cy="62" rx="16" ry="18.5" fill="${INK}"/></g></g>`
+      + `<g class="dz" style="display:none"><g class="pup"><ellipse cx="35" cy="64" rx="15.5" ry="17.5" fill="${INK}"/><ellipse cx="85" cy="64" rx="15.5" ry="17.5" fill="${INK}"/></g></g>`
       + lid(s, id, '<ellipse cx="35" cy="62" rx="24" ry="31"/><ellipse cx="85" cy="62" rx="24" ry="31"/>')
       + (s.front ? s.front(s, false) : '')
       + `<g class="arcs" style="display:none"><path d="M16 66q19 10 38 0" fill="none" stroke="#8C8F88" stroke-width="2.5" stroke-linecap="round"/><path d="M66 66q19 10 38 0" fill="none" stroke="#8C8F88" stroke-width="2.5" stroke-linecap="round"/></g></g>`
       + (s.top || '');
   };
-  ASSETS.smallHead = (s, id) => {
+  ASSETS.smallHead = (s, id) => `<g class="head">${smallHeadInner(s, id)}</g>`;
+  const smallHeadInner = (s, id) => {
     const ring = s.stroke ? ` stroke="${s.stroke}" stroke-width="2"` : '';
     if (s.eyes) return `<g transform="translate(0 -4)">${s.head(s, true)}</g><g class="face">${customEyes(s, true, id)}${s.front ? `<g transform="translate(0 -4)">${s.front(s, true)}</g>` : ''}</g>` + (s.smalltop || '');
     // animal heads are drawn around the big cat's eyes (y 62); the kitten's eyes sit 4 units higher
-    return (s.head ? `<g transform="translate(0 -4)">${s.head(s, true)}</g>` : `<path d="M12 22L16 11L31 19Q60 15 89 19L104 11L108 22C116 34 116 70 108 84C100 96 80 98 60 98C40 98 20 96 12 84C4 70 4 34 12 22Z" fill="${s.fur}"${st(s)}/>`
-      + `<path d="M17 15L26 19L16 24Z" fill="${s.ear}"/><path d="M103 15L94 19L104 24Z" fill="${s.ear}"/>` + (s.smallhead || ''))
+    return (s.head ? `<g transform="translate(0 -4)">${s.head(s, true)}</g>` : catHead(s, id, true))
       + `<g class="face"><circle cx="36" cy="58" r="23" fill="${s.white}"${ring}/><circle cx="84" cy="58" r="23" fill="${s.white}"${ring}/>`
-      + `<g class="eyes"><g class="pl"><circle cx="36" cy="58" r="14" fill="${INK}"/></g><g class="pr"><circle cx="84" cy="58" r="14" fill="${INK}"/></g></g>`
-      + `<g class="dz" style="display:none"><g class="pup"><circle cx="36" cy="60" r="13" fill="${INK}"/><circle cx="84" cy="60" r="13" fill="${INK}"/></g></g>`
+      + `<g class="eyes"><g class="pl"><circle cx="36" cy="58" r="16.5" fill="${INK}"/></g><g class="pr"><circle cx="84" cy="58" r="16.5" fill="${INK}"/></g></g>`
+      + `<g class="dz" style="display:none"><g class="pup"><circle cx="36" cy="60" r="15.5" fill="${INK}"/><circle cx="84" cy="60" r="15.5" fill="${INK}"/></g></g>`
       + lid(s, id, '<circle cx="36" cy="58" r="24"/><circle cx="84" cy="58" r="24"/>')
       + (s.front ? `<g transform="translate(0 -4)">${s.front(s, true)}</g>` : '') + `</g>` + (s.smalltop || '');
   };
