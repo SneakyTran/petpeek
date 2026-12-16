@@ -76,7 +76,8 @@
       {
         "provider": "github",
         "owner": "SneakyTran",
-        "repo": "petpeek"
+        "repo": "petpeek",
+        "releaseType": "release"
       }
     ]
   },
