@@ -8,6 +8,7 @@
 
   const S = {
     en: {
+      'tray.update': 'Check for updates…', 'tray.updateChecking': 'Checking for updates…', 'tray.updateAvailable': 'Update to version {v}…', 'tray.updateDownloading': 'Downloading update… {p}%', 'upd.latest': 'PetPeek {v} is the latest version.', 'upd.failed': 'Could not check for updates. Check your internet connection and try again.', 'upd.availableMsg': 'PetPeek {v} is available. You have {cur}.', 'upd.install': 'Install and restart', 'upd.download': 'Download', 'upd.later': 'Later', 'upd.ok': 'OK',
       'sp.cat': 'Cat', 'sp.capybara': 'Capybara', 'sp.hippo': 'Hippo', 'sp.fox': 'Fox', 'sp.lion': 'Lion', 'sp.dog': 'Dog', 'sp.parrot': 'Parrot', 'set.colours': 'Colours', 'set.oneColour': 'One colour only',
       'tray.tip': 'PetPeek', 'tray.settings': 'Settings…', 'tray.resetCats': 'Reset cats', 'tray.resetProps': 'Reset furniture',
       'tray.wallpaper': 'Reload wallpaper', 'tray.quit': 'Quit',
@@ -24,6 +25,7 @@
       'prop.box': 'Cardboard box', 'prop.plant': 'Plant pot', 'prop.shelf': 'Wall shelf', 'prop.cattree': 'Cat tree',
     },
     vi: {
+      'tray.update': 'Kiểm tra bản cập nhật…', 'tray.updateChecking': 'Đang kiểm tra bản cập nhật…', 'tray.updateAvailable': 'Cập nhật lên phiên bản {v}…', 'tray.updateDownloading': 'Đang tải bản cập nhật… {p}%', 'upd.latest': 'PetPeek {v} là phiên bản mới nhất.', 'upd.failed': 'Không kiểm tra được bản cập nhật. Hãy kiểm tra kết nối mạng rồi thử lại.', 'upd.availableMsg': 'Đã có PetPeek {v}. Bạn đang dùng {cur}.', 'upd.install': 'Cài đặt và khởi động lại', 'upd.download': 'Tải về', 'upd.later': 'Để sau', 'upd.ok': 'OK',
       'sp.cat': 'Mèo', 'sp.capybara': 'Capybara', 'sp.hippo': 'Hà mã', 'sp.fox': 'Cáo', 'sp.lion': 'Sư tử', 'sp.dog': 'Chó', 'sp.parrot': 'Vẹt', 'set.colours': 'Màu', 'set.oneColour': 'Chỉ có một màu',
       'tray.tip': 'PetPeek', 'tray.settings': 'Cài đặt…', 'tray.resetCats': 'Đặt lại mèo', 'tray.resetProps': 'Đặt lại đồ đạc',
       'tray.wallpaper': 'Tải lại hình nền', 'tray.quit': 'Thoát',
@@ -40,6 +42,7 @@
       'prop.box': 'Thùng các-tông', 'prop.plant': 'Chậu cây', 'prop.shelf': 'Kệ treo tường', 'prop.cattree': 'Cây cho mèo',
     },
     'zh-CN': {
+      'tray.update': '检查更新…', 'tray.updateChecking': '正在检查更新…', 'tray.updateAvailable': '更新到版本 {v}…', 'tray.updateDownloading': '正在下载更新… {p}%', 'upd.latest': 'PetPeek {v} 已是最新版本。', 'upd.failed': '无法检查更新。请检查网络连接后重试。', 'upd.availableMsg': 'PetPeek {v} 已发布。你当前的版本是 {cur}。', 'upd.install': '安装并重启', 'upd.download': '下载', 'upd.later': '稍后', 'upd.ok': '确定',
       'sp.cat': '猫', 'sp.capybara': '水豚', 'sp.hippo': '河马', 'sp.fox': '狐狸', 'sp.lion': '狮子', 'sp.dog': '狗', 'sp.parrot': '鹦鹉', 'set.colours': '颜色', 'set.oneColour': '只有一种颜色',
       'tray.tip': 'PetPeek', 'tray.settings': '设置…', 'tray.resetCats': '重置猫咪', 'tray.resetProps': '重置家具',
       'tray.wallpaper': '重新加载壁纸', 'tray.quit': '退出',
@@ -55,6 +58,7 @@
       'prop.box': '纸箱', 'prop.plant': '盆栽', 'prop.shelf': '壁架', 'prop.cattree': '猫爬架',
     },
     'zh-TW': {
+      'tray.update': '檢查更新…', 'tray.updateChecking': '正在檢查更新…', 'tray.updateAvailable': '更新至版本 {v}…', 'tray.updateDownloading': '正在下載更新… {p}%', 'upd.latest': 'PetPeek {v} 已是最新版本。', 'upd.failed': '無法檢查更新。請檢查網路連線後再試一次。', 'upd.availableMsg': 'PetPeek {v} 已推出。你目前的版本是 {cur}。', 'upd.install': '安裝並重新啟動', 'upd.download': '下載', 'upd.later': '稍後', 'upd.ok': '確定',
       'sp.cat': '貓', 'sp.capybara': '水豚', 'sp.hippo': '河馬', 'sp.fox': '狐狸', 'sp.lion': '獅子', 'sp.dog': '狗', 'sp.parrot': '鸚鵡', 'set.colours': '顏色', 'set.oneColour': '只有一種顏色',
       'tray.tip': 'PetPeek', 'tray.settings': '設定…', 'tray.resetCats': '重設貓咪', 'tray.resetProps': '重設家具',
       'tray.wallpaper': '重新載入桌布', 'tray.quit': '結束',
@@ -70,6 +74,7 @@
       'prop.box': '紙箱', 'prop.plant': '盆栽', 'prop.shelf': '壁架', 'prop.cattree': '貓跳台',
     },
     ja: {
+      'tray.update': 'アップデートを確認…', 'tray.updateChecking': 'アップデートを確認中…', 'tray.updateAvailable': 'バージョン {v} にアップデート…', 'tray.updateDownloading': 'アップデートをダウンロード中… {p}%', 'upd.latest': 'PetPeek {v} は最新バージョンです。', 'upd.failed': 'アップデートを確認できませんでした。インターネット接続を確認して、もう一度お試しください。', 'upd.availableMsg': 'PetPeek {v} が利用できます。現在のバージョンは {cur} です。', 'upd.install': 'インストールして再起動', 'upd.download': 'ダウンロード', 'upd.later': 'あとで', 'upd.ok': 'OK',
       'sp.cat': 'ねこ', 'sp.capybara': 'カピバラ', 'sp.hippo': 'カバ', 'sp.fox': 'キツネ', 'sp.lion': 'ライオン', 'sp.dog': 'いぬ', 'sp.parrot': 'オウム', 'set.colours': 'カラー', 'set.oneColour': 'カラーは1種類のみ',
       'tray.tip': 'PetPeek', 'tray.settings': '設定…', 'tray.resetCats': 'ねこをリセット', 'tray.resetProps': '家具をリセット',
       'tray.wallpaper': '壁紙を再読み込み', 'tray.quit': '終了',
@@ -85,6 +90,7 @@
       'prop.box': '段ボール箱', 'prop.plant': '植木鉢', 'prop.shelf': '壁棚', 'prop.cattree': 'キャットタワー',
     },
     ko: {
+      'tray.update': '업데이트 확인…', 'tray.updateChecking': '업데이트 확인 중…', 'tray.updateAvailable': '버전 {v}(으)로 업데이트…', 'tray.updateDownloading': '업데이트 다운로드 중… {p}%', 'upd.latest': 'PetPeek {v}이(가) 최신 버전입니다.', 'upd.failed': '업데이트를 확인할 수 없습니다. 인터넷 연결을 확인한 후 다시 시도하세요.', 'upd.availableMsg': 'PetPeek {v}을(를) 사용할 수 있습니다. 현재 버전은 {cur}입니다.', 'upd.install': '설치 후 다시 시작', 'upd.download': '다운로드', 'upd.later': '나중에', 'upd.ok': '확인',
       'sp.cat': '고양이', 'sp.capybara': '카피바라', 'sp.hippo': '하마', 'sp.fox': '여우', 'sp.lion': '사자', 'sp.dog': '강아지', 'sp.parrot': '앵무새', 'set.colours': '색상', 'set.oneColour': '색상이 하나뿐입니다',
       'tray.tip': 'PetPeek', 'tray.settings': '설정…', 'tray.resetCats': '고양이 초기화', 'tray.resetProps': '가구 초기화',
       'tray.wallpaper': '배경화면 새로고침', 'tray.quit': '종료',
@@ -100,6 +106,7 @@
       'prop.box': '종이 상자', 'prop.plant': '화분', 'prop.shelf': '벽 선반', 'prop.cattree': '캣타워',
     },
     es: {
+      'tray.update': 'Buscar actualizaciones…', 'tray.updateChecking': 'Buscando actualizaciones…', 'tray.updateAvailable': 'Actualizar a la versión {v}…', 'tray.updateDownloading': 'Descargando actualización… {p}%', 'upd.latest': 'PetPeek {v} es la versión más reciente.', 'upd.failed': 'No se pudo buscar actualizaciones. Revisa tu conexión a internet e inténtalo de nuevo.', 'upd.availableMsg': 'PetPeek {v} está disponible. Tienes la {cur}.', 'upd.install': 'Instalar y reiniciar', 'upd.download': 'Descargar', 'upd.later': 'Más tarde', 'upd.ok': 'Aceptar',
       'sp.cat': 'Gato', 'sp.capybara': 'Capibara', 'sp.hippo': 'Hipopótamo', 'sp.fox': 'Zorro', 'sp.lion': 'León', 'sp.dog': 'Perro', 'sp.parrot': 'Loro', 'set.colours': 'Colores', 'set.oneColour': 'Solo un color',
       'tray.tip': 'PetPeek', 'tray.settings': 'Ajustes…', 'tray.resetCats': 'Reiniciar gatos', 'tray.resetProps': 'Reiniciar muebles',
       'tray.wallpaper': 'Recargar fondo', 'tray.quit': 'Salir',
@@ -115,6 +122,7 @@
       'prop.box': 'Caja de cartón', 'prop.plant': 'Maceta', 'prop.shelf': 'Repisa', 'prop.cattree': 'Rascador',
     },
     fr: {
+      'tray.update': 'Rechercher des mises à jour…', 'tray.updateChecking': 'Recherche de mises à jour…', 'tray.updateAvailable': 'Mettre à jour vers la version {v}…', 'tray.updateDownloading': 'Téléchargement de la mise à jour… {p} %', 'upd.latest': 'PetPeek {v} est la dernière version.', 'upd.failed': 'Impossible de rechercher des mises à jour. Vérifiez votre connexion Internet et réessayez.', 'upd.availableMsg': 'PetPeek {v} est disponible. Vous avez la {cur}.', 'upd.install': 'Installer et redémarrer', 'upd.download': 'Télécharger', 'upd.later': 'Plus tard', 'upd.ok': 'OK',
       'sp.cat': 'Chat', 'sp.capybara': 'Capybara', 'sp.hippo': 'Hippopotame', 'sp.fox': 'Renard', 'sp.lion': 'Lion', 'sp.dog': 'Chien', 'sp.parrot': 'Perroquet', 'set.colours': 'Couleurs', 'set.oneColour': 'Une seule couleur',
       'tray.tip': 'PetPeek', 'tray.settings': 'Paramètres…', 'tray.resetCats': 'Réinitialiser les chats', 'tray.resetProps': 'Réinitialiser les meubles',
       'tray.wallpaper': 'Recharger le fond d’écran', 'tray.quit': 'Quitter',
@@ -130,6 +138,7 @@
       'prop.box': 'Carton', 'prop.plant': 'Pot de fleurs', 'prop.shelf': 'Étagère murale', 'prop.cattree': 'Arbre à chat',
     },
     de: {
+      'tray.update': 'Nach Updates suchen…', 'tray.updateChecking': 'Suche nach Updates…', 'tray.updateAvailable': 'Auf Version {v} aktualisieren…', 'tray.updateDownloading': 'Update wird geladen… {p} %', 'upd.latest': 'PetPeek {v} ist die neueste Version.', 'upd.failed': 'Die Suche nach Updates ist fehlgeschlagen. Prüfe deine Internetverbindung und versuche es erneut.', 'upd.availableMsg': 'PetPeek {v} ist verfügbar. Du hast {cur}.', 'upd.install': 'Installieren und neu starten', 'upd.download': 'Herunterladen', 'upd.later': 'Später', 'upd.ok': 'OK',
       'sp.cat': 'Katze', 'sp.capybara': 'Wasserschwein', 'sp.hippo': 'Flusspferd', 'sp.fox': 'Fuchs', 'sp.lion': 'Löwe', 'sp.dog': 'Hund', 'sp.parrot': 'Papagei', 'set.colours': 'Farben', 'set.oneColour': 'Nur eine Farbe',
       'tray.tip': 'PetPeek', 'tray.settings': 'Einstellungen…', 'tray.resetCats': 'Katzen zurücksetzen', 'tray.resetProps': 'Möbel zurücksetzen',
       'tray.wallpaper': 'Hintergrund neu laden', 'tray.quit': 'Beenden',
@@ -145,6 +154,7 @@
       'prop.box': 'Karton', 'prop.plant': 'Blumentopf', 'prop.shelf': 'Wandregal', 'prop.cattree': 'Kratzbaum',
     },
     'pt-BR': {
+      'tray.update': 'Verificar atualizações…', 'tray.updateChecking': 'Verificando atualizações…', 'tray.updateAvailable': 'Atualizar para a versão {v}…', 'tray.updateDownloading': 'Baixando atualização… {p}%', 'upd.latest': 'PetPeek {v} é a versão mais recente.', 'upd.failed': 'Não foi possível verificar atualizações. Confira sua conexão com a internet e tente de novo.', 'upd.availableMsg': 'PetPeek {v} está disponível. Você tem a {cur}.', 'upd.install': 'Instalar e reiniciar', 'upd.download': 'Baixar', 'upd.later': 'Depois', 'upd.ok': 'OK',
       'sp.cat': 'Gato', 'sp.capybara': 'Capivara', 'sp.hippo': 'Hipopótamo', 'sp.fox': 'Raposa', 'sp.lion': 'Leão', 'sp.dog': 'Cachorro', 'sp.parrot': 'Papagaio', 'set.colours': 'Cores', 'set.oneColour': 'Só uma cor',
       'tray.tip': 'PetPeek', 'tray.settings': 'Configurações…', 'tray.resetCats': 'Redefinir gatos', 'tray.resetProps': 'Redefinir móveis',
       'tray.wallpaper': 'Recarregar papel de parede', 'tray.quit': 'Sair',
@@ -160,6 +170,7 @@
       'prop.box': 'Caixa de papelão', 'prop.plant': 'Vaso de planta', 'prop.shelf': 'Prateleira', 'prop.cattree': 'Arranhador',
     },
     ru: {
+      'tray.update': 'Проверить обновления…', 'tray.updateChecking': 'Проверка обновлений…', 'tray.updateAvailable': 'Обновить до версии {v}…', 'tray.updateDownloading': 'Загрузка обновления… {p}%', 'upd.latest': 'PetPeek {v} — последняя версия.', 'upd.failed': 'Не удалось проверить обновления. Проверьте подключение к интернету и попробуйте снова.', 'upd.availableMsg': 'Доступна версия PetPeek {v}. У вас {cur}.', 'upd.install': 'Установить и перезапустить', 'upd.download': 'Скачать', 'upd.later': 'Позже', 'upd.ok': 'OK',
       'sp.cat': 'Кот', 'sp.capybara': 'Капибара', 'sp.hippo': 'Бегемот', 'sp.fox': 'Лиса', 'sp.lion': 'Лев', 'sp.dog': 'Собака', 'sp.parrot': 'Попугай', 'set.colours': 'Окрасы', 'set.oneColour': 'Только один окрас',
       'tray.tip': 'PetPeek', 'tray.settings': 'Настройки…', 'tray.resetCats': 'Сбросить котиков', 'tray.resetProps': 'Сбросить мебель',
       'tray.wallpaper': 'Обновить обои', 'tray.quit': 'Выход',
@@ -175,6 +186,7 @@
       'prop.box': 'Коробка', 'prop.plant': 'Горшок с растением', 'prop.shelf': 'Настенная полка', 'prop.cattree': 'Когтеточка',
     },
     id: {
+      'tray.update': 'Periksa pembaruan…', 'tray.updateChecking': 'Memeriksa pembaruan…', 'tray.updateAvailable': 'Perbarui ke versi {v}…', 'tray.updateDownloading': 'Mengunduh pembaruan… {p}%', 'upd.latest': 'PetPeek {v} adalah versi terbaru.', 'upd.failed': 'Tidak dapat memeriksa pembaruan. Periksa koneksi internet lalu coba lagi.', 'upd.availableMsg': 'PetPeek {v} sudah tersedia. Versi Anda {cur}.', 'upd.install': 'Pasang dan mulai ulang', 'upd.download': 'Unduh', 'upd.later': 'Nanti', 'upd.ok': 'OK',
       'sp.cat': 'Kucing', 'sp.capybara': 'Kapibara', 'sp.hippo': 'Kuda nil', 'sp.fox': 'Rubah', 'sp.lion': 'Singa', 'sp.dog': 'Anjing', 'sp.parrot': 'Burung beo', 'set.colours': 'Warna', 'set.oneColour': 'Hanya satu warna',
       'tray.tip': 'PetPeek', 'tray.settings': 'Pengaturan…', 'tray.resetCats': 'Atur ulang kucing', 'tray.resetProps': 'Atur ulang perabot',
       'tray.wallpaper': 'Muat ulang wallpaper', 'tray.quit': 'Keluar',
@@ -190,6 +202,7 @@
       'prop.box': 'Kardus', 'prop.plant': 'Pot tanaman', 'prop.shelf': 'Rak dinding', 'prop.cattree': 'Cat tree',
     },
     th: {
+      'tray.update': 'ตรวจหาอัปเดต…', 'tray.updateChecking': 'กำลังตรวจหาอัปเดต…', 'tray.updateAvailable': 'อัปเดตเป็นเวอร์ชัน {v}…', 'tray.updateDownloading': 'กำลังดาวน์โหลดอัปเดต… {p}%', 'upd.latest': 'PetPeek {v} เป็นเวอร์ชันล่าสุดแล้ว', 'upd.failed': 'ตรวจหาอัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่ออินเทอร์เน็ตแล้วลองอีกครั้ง', 'upd.availableMsg': 'PetPeek {v} พร้อมให้ใช้แล้ว คุณใช้เวอร์ชัน {cur}', 'upd.install': 'ติดตั้งและเริ่มใหม่', 'upd.download': 'ดาวน์โหลด', 'upd.later': 'ไว้ทีหลัง', 'upd.ok': 'ตกลง',
       'sp.cat': 'แมว', 'sp.capybara': 'คาปิบารา', 'sp.hippo': 'ฮิปโป', 'sp.fox': 'จิ้งจอก', 'sp.lion': 'สิงโต', 'sp.dog': 'สุนัข', 'sp.parrot': 'นกแก้ว', 'set.colours': 'สี', 'set.oneColour': 'มีสีเดียว',
       'tray.tip': 'PetPeek', 'tray.settings': 'การตั้งค่า…', 'tray.resetCats': 'รีเซ็ตแมว', 'tray.resetProps': 'รีเซ็ตเฟอร์นิเจอร์',
       'tray.wallpaper': 'โหลดวอลเปเปอร์ใหม่', 'tray.quit': 'ออก',
