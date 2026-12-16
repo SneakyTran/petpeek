@@ -83,6 +83,7 @@ h1, h2, h3 { line-height: 1.1; margin: 0; }
   clip-path: polygon(3% 8%, 0 30%, 4% 55%, 1% 92%, 96% 100%, 100% 72%, 97% 45%, 100% 12%);
 }
 .btn-ghost { --bg: var(--cream-2); }
+.btn-sub { font-size: .78em; font-weight: 600; opacity: .8; }
 .btn-light { --bg: var(--cream-2); }
 
 /* ---------- reusable paper pieces ---------- */
