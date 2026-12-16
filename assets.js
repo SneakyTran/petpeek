@@ -314,12 +314,16 @@ window.ASSETS = {
     return `<defs>${clip(id + '-b', h.body, 'hb')}${clip(id + '-e0', h.ear[0], 'ep0')}${clip(id + '-e1', h.ear[1], 'ep1')}</defs>`
       + ear(0) + ear(1) + `<path class="hb" d="${h.body}" fill="${s.fur}"${st(s)}/>` + (over ? `<g clip-path="url(#${id}-b)">${over}</g>` : '');
   };
-  // Fin shapes for the far ear on a fully turned big head (left ear; the right one is mirrored), drawn in
-  // head units with the same path commands as ear/inner/edge so pet.js can morph into them: a broad leaf
-  // out of the upper side of the head whose tip curls down, with a smaller light inner leaf inside.
-  const finL = { ear: 'M-8 64C-17 64 -23 62 -25 57Q-27 51 -24 46C-18 33 -2 26 14 27L22 40L20 60C16 65 8 65 2 64Z',
-    inner: 'M0 60L-4 59L-16 56Q-19 51 -16 47C-10 39 2 35 14 36L16 58Z',
-    edge: 'M14 27C-2 26 -18 33 -24 46Q-27 51 -25 57C-23 62 -17 64 -8 64L2 64' };
+  // Fin shapes for the far ear on a fully turned big head (left ear; the right one is mirrored), drawn where
+  // they appear on the head (head units, as in the reference video): the ear has swung round to the side of
+  // the head at eye level, its convex upper edge flows out of the head outline and curls DOWN into a soft
+  // tip, and a small light inner sits at the lower root, leaving a broad dark rim along the top and tip.
+  // Same path commands as ear/inner/edge, point for point (the outer edge becomes the lower edge, the inner
+  // edge the upper edge, as for an ear rotated forward), so pet.js can morph into them; pet.js maps them
+  // into the ear's own (rotated) frame, so the morph only refines the shape while the ear really rotates.
+  const finL = { ear: 'M6 77C-2 76 -12 73 -18 70Q-23 68 -22 64C-17 52 -4 39 12 32L24 43L24 67C20 75 14 78 9 78Z',
+    inner: 'M10 83L-14 73L-14 68Q-9 59 -2 55C4 52 10 50 16 50L16 83Z',
+    edge: 'M12 32C-4 39 -17 52 -22 64Q-23 68 -18 70C-12 73 -2 76 6 77L9 78' };
   const mirrorX = (d) => { let n = 0; return d.replace(/-?\d+(\.\d+)?/g, (v) => (n++ % 2 ? v : String(120 - Number(v)))); };
   CAT_HEAD.big.fin = ['ear', 'inner', 'edge'].reduce((o, k) => (o[k] = [finL[k], mirrorX(finL[k])], o), {});
   ASSETS.CAT_HEAD = CAT_HEAD;

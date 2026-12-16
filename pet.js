@@ -511,7 +511,7 @@ function tiltHead(c, gx, gy, dt) {
 const WHOLE_SPRING = [70, 10], INNER_FULL = [[22, 34], [98, 34], 0];
 const ease = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 const EAR_KF = { up: [-3, 14, -10, 0.8, 1], far: [0, 6, -30, 1.05, 1.05], near: [3, 2, 6, 0.6, 1], droop: [-1, 8, -28, 0.95, 1],
-  full: [0, 0, 0, 1, 1], hide: [4, 6, 0, 0.3, 0.3] };
+  full: [-4, 11, -100, 1, 1], hide: [4, 6, 0, 0.3, 0.3] };
 function tiltEars(c, gy, dt) {
   if (!c.earL) return;
   // a soft spring (slightly underdamped) so the ears settle with a small bounce instead of snapping
@@ -528,7 +528,7 @@ function tiltEars(c, gy, dt) {
   c.wholeW = (c.wholeW || 0) + c.wholeV * h;
   const whole = Math.max(0, Math.min(1, c.wholeW)), spin = Math.max(0, c.wholeW); // spin keeps the overshoot
   const slide = ease(whole), lead = Math.min(1.15, spin * (2 - Math.min(1, spin))); // rotation leads, slide eases in/out
-  roundHead(c, slide);
+  // the head keeps its shape on a full turn (the round morph read as a deformed head); roundHead stays unused
   [c.earL, c.earR].forEach((e, i) => {
     const side = i ? 1 : -1, t = Math.min(1, Math.abs(turn));
     const isFar = (i ? -turn : turn) > 0, far = isFar ? t : 0, near = isFar ? 0 : t;
@@ -553,20 +553,33 @@ function tiltEars(c, gy, dt) {
   });
 }
 
-// Fully turned, the far ear's petal morphs into a fin drawn in place (CAT_HEAD.big.fin): ear, its clip, the
-// light inner and the outline edge all share their path commands, so their numbers interpolate.
+// Fully turned, the far ear rotates (EAR_KF.full) and its petal morphs into the fin (CAT_HEAD.big.fin): ear,
+// its clip, the light inner and the outline edge all share their path commands, so their numbers interpolate.
+// The fin is drawn in head units, so it is first mapped back through the inverse of the full-turn transform
+// into the ear's own frame; at a full turn the transformed ear then lands exactly on the drawn fin.
 const NUMS = /-?\d+(\.\d+)?/g;
 function finMorph(e, i, k) {
   k = Math.round(k * 50) / 50;
   if (k === e._finK) return;
   e._finK = k;
   if (!e._fin) {
-    const H = window.ASSETS.CAT_HEAD.big, parts = [];
+    const H = window.ASSETS.CAT_HEAD.big, parts = [], side = i ? 1 : -1, px = +e.dataset.px, py = +e.dataset.py;
+    const [dx, dy, rr] = EAR_KF.full, th = side * rr * Math.PI / 180, cs = Math.cos(th), sn = Math.sin(th);
+    // inverse of translate(-side*dx, dy) rotate(-side*rr, px, py), applied to each x y pair
+    const local = (d) => {
+      const v = d.match(NUMS).map(Number), o = [];
+      for (let k = 0; k < v.length; k += 2) {
+        const ux = v[k] + side * dx - px, uy = v[k + 1] - dy - py;
+        o.push(ux * cs - uy * sn + px, ux * sn + uy * cs + py);
+      }
+      let n = 0;
+      return d.replace(NUMS, () => o[n++].toFixed(2));
+    };
     const add = (el, from, to) => { if (el) parts.push({ el, from, a: from.match(NUMS).map(Number), b: to.match(NUMS).map(Number) }); };
-    add(e.querySelector('.ep'), H.ear[i], H.fin.ear[i]);
-    add(e.parentNode.querySelector('.ep' + i), H.ear[i], H.fin.ear[i]);
-    add(e.querySelector('.ein'), H.inner[i], H.fin.inner[i]);
-    add(e.querySelector('.eg'), H.edge[i], H.fin.edge[i]);
+    add(e.querySelector('.ep'), H.ear[i], local(H.fin.ear[i]));
+    add(e.parentNode.querySelector('.ep' + i), H.ear[i], local(H.fin.ear[i]));
+    add(e.querySelector('.ein'), H.inner[i], local(H.fin.inner[i]));
+    add(e.querySelector('.eg'), H.edge[i], local(H.fin.edge[i]));
     e._fin = parts;
   }
   for (const p of e._fin) { let n = 0; p.el.setAttribute('d', p.from.replace(NUMS, () => { const v = p.a[n] + (p.b[n] - p.a[n]) * k; n++; return v.toFixed(2); })); }
