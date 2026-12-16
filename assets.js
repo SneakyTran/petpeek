@@ -288,19 +288,19 @@ window.ASSETS = {
   // by pet.js around their base). The set's overlay (stripes, patches) is clipped into the body and
   // into each ear, so patches move with the ear they sit on. At rest it matches the one-piece head.
   const CAT_HEAD = {
-    // Ears are soft petals: convex curved outer edge, rounded tip, fur-coloured cap on the upper part
-    // with the light inner ear filling the lower part (curved, roughly horizontal split), and a deep rounded
+    // Ears are soft petals: convex curved outer edge, rounded tip, and a fur-coloured band only along the top
+    // edge; the light inner ear (clipped to the ear) fills everything below it, right out to the outer edge, and a deep rounded
     // base that stays hidden behind the head in every pose (so no straight edge ever shows).
     big: { body: 'M5 42C8 36 16 22 28 13Q60 10 92 13C104 22 112 36 115 42C116 46 116 48 115 52C113 82 94 98 60 98C26 98 7 82 5 52C4 48 4 46 5 42Z',
       // a round version of the same path (same commands), blended in by pet.js when the head turns fully sideways
       round: 'M5 46C8 28 30 12 50 11Q60 10 70 11C90 12 112 28 115 46C116 48 116 50 115 52C113 82 94 98 60 98C26 98 7 82 5 52C4 50 4 48 5 46Z',
       ear: ['M5 46C2 34 2 18 5 9Q6 4 11 5C18 6 24 9 29 13L33 34L29 54C25 60 19 60 14 58Z', 'M115 46C118 34 118 18 115 9Q114 4 109 5C102 6 96 9 91 13L87 34L91 54C95 60 101 60 106 58Z'],
       edge: ['M29 13C24 9 18 6 11 5Q6 4 5 9C2 18 2 34 5 46L14 58', 'M91 13C96 9 102 6 109 5Q114 4 115 9C118 18 118 34 115 46L106 58'],
-      inner: ['M7 40C5 32 5 24 7 18Q15 13 24 15Q28 16 30 18L31 34L28 46Z', 'M113 40C115 32 115 24 113 18Q105 13 96 15Q92 16 90 18L89 34L92 46Z'], pivot: [[16, 40], [104, 40]] },
+      inner: ['M-4 64L-4 15L3 15Q8 10 14 11C20 12 26 15 31 19L38 64Z', 'M124 64L124 15L117 15Q112 10 106 11C100 12 94 15 89 19L82 64Z'], pivot: [[16, 40], [104, 40]] },
     small: { body: 'M8 32C10 28 20 22 32 19Q60 15 88 19C100 22 110 28 112 32C116 44 116 70 108 84C100 96 80 98 60 98C40 98 20 96 12 84C4 70 4 44 8 32Z',
       ear: ['M7 36C8 26 11 17 14 13Q16 10 19 11C24 13 29 16 33 19L34 34L30 46C26 50 20 50 14 46Z', 'M113 36C112 26 109 17 106 13Q104 10 101 11C96 13 91 16 87 19L86 34L90 46C94 50 100 50 106 46Z'],
       edge: ['M33 19C29 16 24 13 19 11Q16 10 14 13C11 17 8 26 7 36L14 46', 'M87 19C91 16 96 13 101 11Q104 10 106 13C109 17 112 26 113 36L106 46'],
-      inner: ['M9 34C9 27 10 21 12 18Q17 14 24 16Q29 17 32 20L32 33L28 44Z', 'M111 34C111 27 110 21 108 18Q103 14 96 16Q91 17 88 20L88 33L92 44Z'], pivot: [[19, 34], [101, 34]] },
+      inner: ['M-4 52L-4 18L10 18Q18 12.5 24 15Q29 17 36 22L38 52Z', 'M124 52L124 18L110 18Q102 12.5 96 15Q91 17 84 22L82 52Z'], pivot: [[19, 34], [101, 34]] },
   };
 
   // Ears sit behind the head, so a folded ear hides its base and only the tip shows.
@@ -309,7 +309,7 @@ window.ASSETS = {
     const clip = (cid, d, cls) => `<clipPath id="${cid}"><path${cls ? ` class="${cls}"` : ''} d="${d}"/></clipPath>`;
     const edge = s.stroke ? (i) => `<path d="${h.edge[i]}" fill="none" stroke="${s.stroke}" stroke-width="2.5" stroke-linejoin="round"/>` : () => '';
     const ear = (i) => `<g class="${i ? 'earR' : 'earL'}" data-px="${h.pivot[i][0]}" data-py="${h.pivot[i][1]}"><path d="${h.ear[i]}" fill="${s.fur}"/>`
-      + (over ? `<g clip-path="url(#${id}-e${i})">${over}</g>` : '') + `<path class="ein" d="${h.inner[i]}" fill="${s.ear}"/>${edge(i)}</g>`;
+      + (over ? `<g clip-path="url(#${id}-e${i})">${over}</g>` : '') + `<path class="ein" clip-path="url(#${id}-e${i})" d="${h.inner[i]}" fill="${s.ear}"/>${edge(i)}</g>`;
     return `<defs>${clip(id + '-b', h.body, 'hb')}${clip(id + '-e0', h.ear[0])}${clip(id + '-e1', h.ear[1])}</defs>`
       + ear(0) + ear(1) + `<path class="hb" d="${h.body}" fill="${s.fur}"${st(s)}/>` + (over ? `<g clip-path="url(#${id}-b)">${over}</g>` : '');
   };
