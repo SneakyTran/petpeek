@@ -304,12 +304,13 @@ window.ASSETS = {
   };
 
   // Ears sit behind the head, so a folded ear hides its base and only the tip shows.
+  // the inner ear sits in a group that carries the ear clip, so pet.js can scale the inner path inside the ear
   const catHead = (s, id, small) => {
     const h = CAT_HEAD[small ? 'small' : 'big'], over = (small ? s.smallhead : s.bighead) || '';
     const clip = (cid, d, cls) => `<clipPath id="${cid}"><path${cls ? ` class="${cls}"` : ''} d="${d}"/></clipPath>`;
     const edge = s.stroke ? (i) => `<path d="${h.edge[i]}" fill="none" stroke="${s.stroke}" stroke-width="2.5" stroke-linejoin="round"/>` : () => '';
     const ear = (i) => `<g class="${i ? 'earR' : 'earL'}" data-px="${h.pivot[i][0]}" data-py="${h.pivot[i][1]}"><path d="${h.ear[i]}" fill="${s.fur}"/>`
-      + (over ? `<g clip-path="url(#${id}-e${i})">${over}</g>` : '') + `<path class="ein" clip-path="url(#${id}-e${i})" d="${h.inner[i]}" fill="${s.ear}"/>${edge(i)}</g>`;
+      + (over ? `<g clip-path="url(#${id}-e${i})">${over}</g>` : '') + `<g clip-path="url(#${id}-e${i})"><path class="ein" d="${h.inner[i]}" fill="${s.ear}"/></g>${edge(i)}</g>`;
     return `<defs>${clip(id + '-b', h.body, 'hb')}${clip(id + '-e0', h.ear[0])}${clip(id + '-e1', h.ear[1])}</defs>`
       + ear(0) + ear(1) + `<path class="hb" d="${h.body}" fill="${s.fur}"${st(s)}/>` + (over ? `<g clip-path="url(#${id}-b)">${over}</g>` : '');
   };

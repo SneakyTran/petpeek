@@ -119,7 +119,7 @@ function makeCats() {
       pose: 'center', poseUntil: 0, script: [], scriptT: 0, onHead: 0, closeAt: now + rnd(15, 30),
       el, stars, rotEl: el.querySelector('.rot'), sqEl: el.querySelector('.sq'), pl: el.querySelector('.pl'), pr: el.querySelector('.pr'),
       eyes: el.querySelector('.eyes'), dz: el.querySelector('.dz'), lidEl: el.querySelector('.lid'), face: el.querySelector('.face'), arcs: el.querySelector('.arcs'),
-      earL: el.querySelector('.earL'), earR: el.querySelector('.earR'), hb: [...el.querySelectorAll('.hb')], hbW: -1, earW: [0, 0, 0], earV: [0, 0, 0], earIn: [...el.querySelectorAll('.ein')], turn: 0, headEl: el.querySelector('.head'), tilt: 0,
+      earL: el.querySelector('.earL'), earR: el.querySelector('.earR'), hb: [...el.querySelectorAll('.hb')], hbW: -1, earW: [0, 0, 0], earV: [0, 0, 0], wholeW: 0, wholeV: 0, earIn: [...el.querySelectorAll('.ein')], turn: 0, headEl: el.querySelector('.head'), tilt: 0,
     });
   });
 }
@@ -502,6 +502,11 @@ function tiltHead(c, gx, gy, dt) {
 // near ear narrows and shows its back (inner colour fades). Dizzy: the ears droop out.
 // Weights are blended, so the rest pose (all weights 0) is unchanged.
 // full: far ear on a fully turned head, down at eye level pointing straight out; hide: the near ear tucks away
+// The full-turn blend has its own softer spring (it lags the head a little and overshoots slightly), its
+// rotation leads its slide so the ear travels on a curve, and the inner ear shrinks toward its base so a
+// broad dark rim shows around it, like the reference fin.
+const WHOLE_SPRING = [70, 10], INNER_FULL = [[22, 34], [98, 34], 0.42];
+const ease = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 const EAR_KF = { up: [-3, 14, -10, 0.8, 1], far: [0, 6, -30, 1.05, 1.05], near: [3, 2, 6, 0.6, 1], droop: [-1, 8, -28, 0.95, 1],
   full: [-6, 18, -66, 0.95, 0.95], hide: [4, 6, 0, 0.3, 0.3] };
 function tiltEars(c, gy, dt) {
@@ -514,21 +519,32 @@ function tiltEars(c, gy, dt) {
     w[j] += v[j] * h;
   }
   const [up, turn, droop] = w, ky = c.head ? 0.6 : 1; // kitten ears are short: slide them less
-  roundHead(c, Math.max(0, Math.min(1, (Math.abs(turn) - 1) / 0.7)));
+  // past a normal turn (|turn| > 1, the fullL/fullR poses) the ears blend into the full-turn keyframes
+  const wTarget = Math.max(0, Math.min(1, (Math.abs(turn) - 1) / 0.7));
+  c.wholeV = (c.wholeV || 0) + (WHOLE_SPRING[0] * (wTarget - (c.wholeW || 0)) - WHOLE_SPRING[1] * (c.wholeV || 0)) * h;
+  c.wholeW = (c.wholeW || 0) + c.wholeV * h;
+  const whole = Math.max(0, Math.min(1, c.wholeW)), spin = Math.max(0, c.wholeW); // spin keeps the overshoot
+  const slide = ease(whole), lead = Math.min(1.15, spin * (2 - Math.min(1, spin))); // rotation leads, slide eases in/out
+  roundHead(c, slide);
   [c.earL, c.earR].forEach((e, i) => {
-    // past a normal turn (|turn| > 1, the fullL/fullR poses) the ears blend into the full-turn keyframes
-    const side = i ? 1 : -1, t = Math.min(1, Math.abs(turn)), whole = Math.max(0, Math.min(1, (Math.abs(turn) - 1) / 0.7));
+    const side = i ? 1 : -1, t = Math.min(1, Math.abs(turn));
     const isFar = (i ? -turn : turn) > 0, far = isFar ? t : 0, near = isFar ? 0 : t;
-    const q = { up: up * (1 - t), far: far * (1 - whole), near: near * (1 - whole), droop, full: isFar ? whole : 0, hide: isFar ? 0 : whole };
+    const q = { up: up * (1 - t), far: far * (1 - slide), near: near * (1 - whole), droop, full: isFar ? slide : 0, hide: isFar ? 0 : whole };
+    const qr = { far: far * (1 - Math.min(1, lead)), full: isFar ? lead : 0 }; // rotation/scale weights where they differ
     let dx = 0, dy = 0, r = 0, sx = 1, sy = 1;
     for (const key in EAR_KF) {
-      const [x, y, rr, kx, kyy] = EAR_KF[key], a = q[key];
-      dx += x * a; dy += y * a; r += rr * a; sx *= 1 + (kx - 1) * a; sy *= 1 + (kyy - 1) * a;
+      const [x, y, rr, kx, kyy] = EAR_KF[key], a = q[key], b = key in qr ? qr[key] : a;
+      dx += x * a; dy += y * a; r += rr * b; sx *= 1 + (kx - 1) * b; sy *= 1 + (kyy - 1) * b;
     }
     const px = e.dataset.px, py = e.dataset.py;
     e.setAttribute('transform', `translate(${(-side * dx).toFixed(2)} ${(dy * ky).toFixed(2)}) rotate(${(-side * r).toFixed(2)} ${px} ${py}) `
       + `translate(${px} ${py}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-px} ${-py})`);
-    if (c.earIn[i]) c.earIn[i].setAttribute('opacity', (1 - near).toFixed(2));
+    if (c.earIn[i]) {
+      c.earIn[i].setAttribute('opacity', (1 - near).toFixed(2));
+      // fully turned, the far ear's light inner shrinks toward its base: a broad dark rim around it
+      const k = isFar ? 1 - INNER_FULL[2] * whole : 1, [ix, iy] = INNER_FULL[i];
+      c.earIn[i].setAttribute('transform', k === 1 ? '' : `translate(${ix} ${iy}) scale(${k.toFixed(3)}) translate(${-ix} ${-iy})`);
+    }
     e.style.opacity = isFar ? '' : (1 - whole).toFixed(2);
   });
 }
