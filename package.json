@@ -1,6 +1,6 @@
 {
   "name": "petpeek",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "Tiny pets that live on your desktop: stack them, fling them, slingshot them. Windows and macOS.",
   "main": "main.js",
   "private": true,
@@ -71,7 +71,8 @@
       "extendInfo": {
         "LSUIElement": true
       },
-      "artifactName": "PetPeek-mac-${arch}.${ext}"
+      "artifactName": "PetPeek-mac-${arch}.${ext}",
+      "identity": null
     },
     "publish": [
       {
@@ -91,7 +92,8 @@
     },
     "dmg": {
       "artifactName": "PetPeek-mac-${arch}.${ext}"
-    }
+    },
+    "afterPack": "build/adhoc-sign.js"
   },
   "homepage": "https://sneakytran.github.io/petpeek/",
   "productName": "PetPeek"
