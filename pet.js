@@ -493,7 +493,7 @@ function tiltHead(c, gx, gy, dt) {
   c.tilt += (target - c.tilt) * Math.min(1, dt * 12);
   // fully turned sideways (seen from the front) the head reads narrower; its height stays
   const k = c.head ? 0 : ease(Math.max(0, Math.min(1, c.wholeW || 0)));
-  const py = c.head ? 84 : 92, sc = k ? ` translate(60 ${py}) scale(${(1 - 0.12 * k).toFixed(3)} 1) translate(-60 -${py})` : '';
+  const py = c.head ? 84 : 92, sc = k ? ` translate(60 ${py}) scale(${(1 - 0.06 * k).toFixed(3)} 1) translate(-60 -${py})` : '';
   c.headEl.setAttribute('transform', `rotate(${c.tilt.toFixed(2)} 60 ${py})${sc}`);
 }
 
@@ -508,10 +508,10 @@ function tiltHead(c, gx, gy, dt) {
 // The full-turn blend has its own softer spring (it lags the head a little and overshoots slightly), its
 // rotation leads its slide so the ear travels on a curve, and the inner ear shrinks toward its base so a
 // broad dark rim shows around it, like the reference fin.
-const WHOLE_SPRING = [70, 10], INNER_FULL = [[22, 34], [98, 34], 0.42];
+const WHOLE_SPRING = [70, 10], INNER_FULL = [[22, 34], [98, 34], 0];
 const ease = (x) => { const k = Math.max(0, Math.min(1, x)); return k * k * (3 - 2 * k); };
 const EAR_KF = { up: [-3, 14, -10, 0.8, 1], far: [0, 6, -30, 1.05, 1.05], near: [3, 2, 6, 0.6, 1], droop: [-1, 8, -28, 0.95, 1],
-  full: [-6, 18, -66, 0.95, 0.95], hide: [4, 6, 0, 0.3, 0.3] };
+  full: [0, 0, 0, 1, 1], hide: [4, 6, 0, 0.3, 0.3] };
 function tiltEars(c, gy, dt) {
   if (!c.earL) return;
   // a soft spring (slightly underdamped) so the ears settle with a small bounce instead of snapping
@@ -548,8 +548,28 @@ function tiltEars(c, gy, dt) {
       const k = isFar ? 1 - INNER_FULL[2] * whole : 1, [ix, iy] = INNER_FULL[i];
       c.earIn[i].setAttribute('transform', k === 1 ? '' : `translate(${ix} ${iy}) scale(${k.toFixed(3)}) translate(${-ix} ${-iy})`);
     }
+    if (!c.head) finMorph(e, i, isFar ? slide : 0);
     e.style.opacity = isFar ? '' : Math.max(0, 1 - whole * 3).toFixed(2); // the near ear is gone early: no sliver over the rounding head
   });
+}
+
+// Fully turned, the far ear's petal morphs into a fin drawn in place (CAT_HEAD.big.fin): ear, its clip, the
+// light inner and the outline edge all share their path commands, so their numbers interpolate.
+const NUMS = /-?\d+(\.\d+)?/g;
+function finMorph(e, i, k) {
+  k = Math.round(k * 50) / 50;
+  if (k === e._finK) return;
+  e._finK = k;
+  if (!e._fin) {
+    const H = window.ASSETS.CAT_HEAD.big, parts = [];
+    const add = (el, from, to) => { if (el) parts.push({ el, from, a: from.match(NUMS).map(Number), b: to.match(NUMS).map(Number) }); };
+    add(e.querySelector('.ep'), H.ear[i], H.fin.ear[i]);
+    add(e.parentNode.querySelector('.ep' + i), H.ear[i], H.fin.ear[i]);
+    add(e.querySelector('.ein'), H.inner[i], H.fin.inner[i]);
+    add(e.querySelector('.eg'), H.edge[i], H.fin.edge[i]);
+    e._fin = parts;
+  }
+  for (const p of e._fin) { let n = 0; p.el.setAttribute('d', p.from.replace(NUMS, () => { const v = p.a[n] + (p.b[n] - p.a[n]) * k; n++; return v.toFixed(2); })); }
 }
 
 // Fully turned, the big cat's head (and the clip its patches use) morphs into a rounder shape.

@@ -308,12 +308,20 @@ window.ASSETS = {
   const catHead = (s, id, small) => {
     const h = CAT_HEAD[small ? 'small' : 'big'], over = (small ? s.smallhead : s.bighead) || '';
     const clip = (cid, d, cls) => `<clipPath id="${cid}"><path${cls ? ` class="${cls}"` : ''} d="${d}"/></clipPath>`;
-    const edge = s.stroke ? (i) => `<path d="${h.edge[i]}" fill="none" stroke="${s.stroke}" stroke-width="2.5" stroke-linejoin="round"/>` : () => '';
-    const ear = (i) => `<g class="${i ? 'earR' : 'earL'}" data-px="${h.pivot[i][0]}" data-py="${h.pivot[i][1]}"><path d="${h.ear[i]}" fill="${s.fur}"/>`
+    const edge = s.stroke ? (i) => `<path class="eg" d="${h.edge[i]}" fill="none" stroke="${s.stroke}" stroke-width="2.5" stroke-linejoin="round"/>` : () => '';
+    const ear = (i) => `<g class="${i ? 'earR' : 'earL'}" data-px="${h.pivot[i][0]}" data-py="${h.pivot[i][1]}"><path class="ep" d="${h.ear[i]}" fill="${s.fur}"/>`
       + (over ? `<g clip-path="url(#${id}-e${i})">${over}</g>` : '') + `<g clip-path="url(#${id}-e${i})"><path class="ein" d="${h.inner[i]}" fill="${s.ear}"/></g>${edge(i)}</g>`;
-    return `<defs>${clip(id + '-b', h.body, 'hb')}${clip(id + '-e0', h.ear[0])}${clip(id + '-e1', h.ear[1])}</defs>`
+    return `<defs>${clip(id + '-b', h.body, 'hb')}${clip(id + '-e0', h.ear[0], 'ep0')}${clip(id + '-e1', h.ear[1], 'ep1')}</defs>`
       + ear(0) + ear(1) + `<path class="hb" d="${h.body}" fill="${s.fur}"${st(s)}/>` + (over ? `<g clip-path="url(#${id}-b)">${over}</g>` : '');
   };
+  // Fin shapes for the far ear on a fully turned big head (left ear; the right one is mirrored), drawn in
+  // head units with the same path commands as ear/inner/edge so pet.js can morph into them: a broad leaf
+  // out of the upper side of the head whose tip curls down, with a smaller light inner leaf inside.
+  const finL = { ear: 'M-8 64C-17 64 -23 62 -25 57Q-27 51 -24 46C-18 33 -2 26 14 27L22 40L20 60C16 65 8 65 2 64Z',
+    inner: 'M0 60L-4 59L-16 56Q-19 51 -16 47C-10 39 2 35 14 36L16 58Z',
+    edge: 'M14 27C-2 26 -18 33 -24 46Q-27 51 -25 57C-23 62 -17 64 -8 64L2 64' };
+  const mirrorX = (d) => { let n = 0; return d.replace(/-?\d+(\.\d+)?/g, (v) => (n++ % 2 ? v : String(120 - Number(v)))); };
+  CAT_HEAD.big.fin = ['ear', 'inner', 'edge'].reduce((o, k) => (o[k] = [finL[k], mirrorX(finL[k])], o), {});
   ASSETS.CAT_HEAD = CAT_HEAD;
   ASSETS.bigHead = (s, id) => `<g class="head">${bigHeadInner(s, id)}</g>`;
   const bigHeadInner = (s, id) => {
