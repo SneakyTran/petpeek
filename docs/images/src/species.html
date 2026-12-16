@@ -1,0 +1,23 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="paper.css">
+<style>
+body { width: 1280px; height: 330px; background: var(--cream); padding: 26px 22px 0; }
+.row { display: flex; gap: 14px; justify-content: center; }
+.card { width: 166px; height: 270px; background: var(--cream-2); border-radius: 6px; position: relative;
+        box-shadow: 0 1px 0 rgba(70,45,20,.08), 2px 6px 12px rgba(70,45,20,.16); display: flex; flex-direction: column; align-items: center; }
+.card:nth-child(odd) { transform: rotate(-1.6deg); } .card:nth-child(even) { transform: rotate(1.3deg) translateY(6px); }
+.tape { position: absolute; top: -10px; left: 50%; width: 70px; height: 22px; margin-left: -35px; background: rgba(217,223,196,.85); transform: rotate(-3deg); }
+.stage { height: 196px; width: 100%; display: flex; align-items: flex-end; justify-content: center; gap: 0; padding-bottom: 4px;
+         background: linear-gradient(transparent 82%, #EFE2C8 82%); }
+.stage .k { margin-left: -6px; }
+.name { font: 700 34px/1 var(--hand); margin-top: 8px; color: var(--ink); }
+.cnt { font: 800 12px/1 var(--sans); color: var(--ink-soft); margin-top: 4px; letter-spacing: .04em; text-transform: uppercase; }
+</style></head><body><div class="row" id="row"></div>
+<script src="../../../assets.js"></script><script src="../../../species.js"></script><script src="lib.js"></script>
+<script>
+const P = window.PET;
+document.getElementById('row').innerHTML = P.species.map((sp, i) => {
+  const list = P.setsOf(sp.id), s = list[0];
+  return `<div class="card"><div class="tape"></div><div class="stage">${P.big(s.id, 150, { dx: 2, dy: 1 })}<div class="k">${P.kit(s.id, 48, { dx: -3 })}</div></div>
+    <div class="name">${sp.name}</div><div class="cnt">${list.length} colour${list.length > 1 ? 's' : ''}</div></div>`;
+}).join('');
+</script></body></html>

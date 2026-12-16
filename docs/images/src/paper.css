@@ -1,0 +1,14 @@
+@import url("https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Nunito:wght@400;600;800&display=swap");
+:root {
+  --cream: #F6EEDF; --cream-2: #FBF6EC; --kraft: #DCC096; --kraft-2: #C9A774; --sage: #D9DFC4;
+  --ink: #2B211A; --ink-soft: #594838; --ginger: #E0893A; --ginger-2: #C96F22; --pink: #EDB9B2; --yellow: #E8B04B; --blue: #3F7CAC; --green: #5E9B3C;
+  --hand: "Caveat", "Segoe Print", cursive; --sans: "Nunito", "Segoe UI", sans-serif;
+  --shadow: drop-shadow(1px 2px 0 rgba(70,45,20,.10)) drop-shadow(3px 7px 7px rgba(70,45,20,.22));
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 400 16px/1.4 var(--sans); color: var(--ink); background: var(--cream); overflow: hidden; }
+.abs { position: absolute; }
+.pet, .prop { display: block; filter: var(--shadow); }
+.tear { position: absolute; display: block; filter: drop-shadow(0 -2px 3px rgba(70,45,20,.18)); }
+.hand { font-family: var(--hand); }

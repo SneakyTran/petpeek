@@ -1,0 +1,49 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="paper.css">
+<style>
+body { width: 1280px; height: 420px; position: relative; background: var(--cream); }
+.sun { position:absolute; left: 560px; top: -60px; width: 300px; height: 300px; border-radius: 50%; background: #F3DDB0; opacity: .7; }
+h1 { position:absolute; left: 70px; top: 52px; margin:0; font: 700 150px/1 var(--hand); letter-spacing: -1px; color: var(--ink);
+     text-shadow: 2px 3px 0 rgba(70,45,20,.12); transform: rotate(-3deg); }
+h1 span { color: var(--ginger-2); }
+.tag { position:absolute; left: 78px; top: 222px; width: 520px; margin:0; font: 800 26px/1.25 var(--sans); color: var(--ink-soft); }
+.chips { position:absolute; left: 78px; top: 300px; display:flex; gap: 10px; }
+.chip { font: 800 15px/1 var(--sans); padding: 8px 14px 9px; border-radius: 999px; background: var(--cream-2); border: 2px solid var(--kraft-2); color: var(--ink-soft); box-shadow: 0 2px 0 var(--kraft-2); }
+.note { position:absolute; font: 700 26px/1 var(--hand); color: var(--ink-soft); }
+.spark { position:absolute; width: 22px; height: 22px; }
+</style></head><body>
+<div class="sun"></div>
+<div id="paper"></div>
+<h1>Pet<span>Peek</span></h1>
+<p class="tag">Tiny pets that live on your desktop.<br>Stack them, fling them, slingshot them.</p>
+<div class="chips"><span class="chip">Windows</span><span class="chip">macOS</span><span class="chip">Free &amp; open source</span></div>
+<div id="scene"></div>
+<script src="../../../assets.js"></script><script src="../../../species.js"></script><script src="lib.js"></script>
+<script>
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute"><defs><filter id="gf"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .5 -.12"/></filter><pattern id="grain" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" filter="url(#gf)"/></pattern></defs></svg>`);
+const P = window.PET, FLOOR = 352;
+document.getElementById('paper').innerHTML =
+  P.tear(1280, 150, '#E9D7B4', 3, 9, 18, 'left:0;top:292px') +
+  P.tear(1280, 80, '#DCC096', 7, 7, 14, 'left:0;top:' + (FLOOR - 6) + 'px');
+const put = (html, x, bottom, z = 1) => `<div class="abs" style="left:${x}px;top:${bottom}px;transform:translateY(-100%);z-index:${z}">${html}</div>`;
+const spark = (x, y, s = 22, d = 0) => `<svg class="spark" style="left:${x}px;top:${y}px;width:${s}px;height:${s}px;transform:rotate(${d}deg)" viewBox="0 0 20 20"><path d="M10 1L12 8L19 10L12 12L10 19L8 12L1 10L8 8Z" fill="#F5C542" stroke="#9A7400" stroke-width="1"/></svg>`;
+let h = '';
+// cabinet with a fox on top
+const cabS = 1.05, cab = P.props.cabinet;
+h += put(P.prop('cabinet', cabS), 640, FLOOR + 4);
+h += put(P.big('fox', 120, { dx: 4, dy: 2 }), 640 + cab.vw * cabS / 2 - 48, FLOOR + 4 - cab.vh * cabS + 4 * cabS + 3, 2);
+// big cat + two kittens stacked on its head
+const BH = 200, bx = 880, TOP = FLOOR - BH;
+h += put(P.big('midnight', BH, { dx: -3, dy: -2 }), bx, FLOOR + 2, 3);
+const KH = BH / 3, kx = bx + BH * 0.2;
+h += put(P.kit('midnight', KH, { dx: 3, dy: 1 }), kx + 4, TOP + BH * 0.115, 4);
+h += put(P.kit('midnight', KH, { dx: -2, dy: -3 }), kx - 6, TOP + BH * 0.115 - KH * 0.8, 5);
+h += spark(kx + 98, TOP - KH * 0.9, 20, 10) + spark(kx - 22, TOP - KH * 1.2, 16, -15) + spark(kx + 70, TOP - KH * 2.1, 13, 30);
+// a loose kitten hopping between them
+h += put(P.kit('midnight', KH * 0.95, { dx: 4, dy: 0 }), 818, FLOOR - 26, 3);
+// capybara with its yuzu
+h += put(P.big('capybara', 160, { dx: -4, dy: 1 }), 1100, FLOOR + 2, 3);
+// hand-written note + arrow
+h += `<div class="note" style="left:1010px;top:22px;transform:rotate(4deg)">boop the stack!</div>`;
+h += `<svg class="abs" style="left:985px;top:44px" width="60" height="50" viewBox="0 0 80 60"><path d="M70 6C50 4 26 12 14 40" fill="none" stroke="#594838" stroke-width="3" stroke-linecap="round"/><path d="M6 28l8 14 12-7" fill="none" stroke="#594838" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+document.getElementById('scene').innerHTML = h;
+</script></body></html>

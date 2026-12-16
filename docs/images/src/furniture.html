@@ -1,0 +1,30 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="paper.css">
+<style>
+body { width: 1280px; height: 330px; position: relative; background: var(--cream); }
+.lbl { position: absolute; top: 272px; transform: translateX(-50%); font: 700 25px/1 var(--hand); color: var(--ink); white-space: nowrap; }
+.note { position:absolute; left: 30px; top: 18px; font: 700 28px/1 var(--hand); color: var(--ink-soft); transform: rotate(-2deg); }
+</style></head><body><div id="paper"></div><div class="note">every top is a platform: kittens hop up and nap there</div><div id="scene"></div>
+<script src="../../../assets.js"></script><script src="../../../species.js"></script><script src="lib.js"></script>
+<script>
+document.body.insertAdjacentHTML('afterbegin', `<svg width="0" height="0" style="position:absolute"><defs><filter id="gf"><feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/><feColorMatrix values="0 0 0 0 .3 0 0 0 0 .2 0 0 0 0 .1 0 0 0 .5 -.12"/></filter><pattern id="grain" width="160" height="160" patternUnits="userSpaceOnUse"><rect width="160" height="160" filter="url(#gf)"/></pattern></defs></svg>`);
+const P = window.PET, S = 0.92, FLOOR = 262, GAP = 22, KH = 44, SET = 'ginger';
+document.getElementById('paper').innerHTML = P.tear(1280, 90, '#DCC096', 5, 7, 14, 'left:0;top:' + (FLOOR - 8) + 'px');
+const names = { bookshelf: 'Bookshelf', cabinet: 'Drawer cabinet', wardrobe: 'Wardrobe', table: 'Side table', box: 'Cardboard box', plant: 'Plant pot', shelf: 'Wall shelf', cattree: 'Cat tree' };
+const order = ['bookshelf', 'cabinet', 'wardrobe', 'table', 'box', 'plant', 'shelf', 'cattree'];
+// which platform gets a kitten (index into plats), and a little gaze per kitten
+const sit = { bookshelf: [0], wardrobe: [0], table: [0], box: [0], shelf: [0], cattree: [0, 1] };
+const total = order.reduce((a, k) => a + P.props[k].vw * S, 0) + GAP * (order.length - 1);
+let x = (1280 - total) / 2, h = '', i = 0;
+for (const k of order) {
+  const p = P.props[k], w = p.vw * S, ph = p.vh * S;
+  const bottom = k === 'shelf' ? FLOOR - 120 : FLOOR + 4, top = bottom - ph;
+  h += `<div class="abs" style="left:${x}px;top:${top}px">${P.prop(k, S)}</div>`;
+  for (const j of sit[k] || []) {
+    const [ty, x0, x1] = p.plats[j], kw = KH * 1.2;
+    h += `<div class="abs" style="left:${x + (x0 + x1) / 2 * S - kw / 2}px;top:${top + ty * S - KH + 3}px;z-index:2">${P.kit(SET, KH, { dx: (i++ % 3) * 3 - 3, dy: -2 })}</div>`;
+  }
+  h += `<div class="lbl" style="left:${x + w / 2}px">${names[k]}</div>`;
+  x += w + GAP;
+}
+document.getElementById('scene').innerHTML = h;
+</script></body></html>

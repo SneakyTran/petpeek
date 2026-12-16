@@ -1,0 +1,18 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="paper.css">
+<style>
+body { width: 1280px; height: 420px; background: var(--cream); padding: 18px 20px 0; }
+.row { display: flex; gap: 16px; justify-content: center; margin-bottom: 16px; }
+.grp { background: var(--cream-2); border-radius: 8px; padding: 6px 10px 10px; box-shadow: 0 1px 0 rgba(70,45,20,.08), 2px 5px 10px rgba(70,45,20,.13); }
+.grp h3 { font: 700 30px/1 var(--hand); margin: 0 0 2px 4px; color: var(--ink); }
+.grp h3 small { font: 800 11px/1 var(--sans); color: var(--ink-soft); text-transform: uppercase; letter-spacing: .05em; margin-left: 6px; }
+.items { display: flex; gap: 2px; }
+.it { width: 80px; display: flex; flex-direction: column; align-items: center; }
+.it .pet { filter: drop-shadow(2px 0 0 #fff) drop-shadow(-2px 0 0 #fff) drop-shadow(0 2px 0 #fff) drop-shadow(0 -2px 0 #fff) drop-shadow(2px 4px 4px rgba(70,45,20,.25)); }
+.it span { font: 800 11px/1.15 var(--sans); color: var(--ink-soft); text-align: center; margin-top: 6px; height: 28px; }
+</style></head><body><div id="out"></div>
+<script src="../../../assets.js"></script><script src="../../../species.js"></script><script src="lib.js"></script>
+<script>
+const P = window.PET, name = (id) => P.species.find((s) => s.id === id).name;
+const grp = (sp) => { const ids = sp.split('+'), l = ids.flatMap(P.setsOf); return `<div class="grp"><h3>${ids.map(name).join(' &amp; ')}<small>${l.length}</small></h3><div class="items">${l.map((s) => `<div class="it">${P.big(s.id, 96, { dx: 2 })}<span>${s.name}</span></div>`).join('')}</div></div>`; };
+document.getElementById('out').innerHTML = `<div class="row">${['cat', 'dog'].map(grp).join('')}</div><div class="row">${['fox', 'lion', 'parrot', 'capybara+hippo'].map(grp).join('')}</div>`;
+</script></body></html>
