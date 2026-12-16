@@ -1,9 +1,10 @@
-const { app, BrowserWindow, screen, Tray, Menu, nativeImage, ipcMain } = require('electron');
+const { app, BrowserWindow, screen, Tray, Menu, nativeImage, ipcMain, dialog } = require('electron');
 const path = require('path');
 const fs = require('fs');
 const { execFileSync } = require('child_process');
 const desktop = require('./desktop');
 const i18n = require('./i18n');
+const updater = require('./updater');
 
 let win, tray, poll, settingsWin = null, catching = false;
 
@@ -159,8 +160,35 @@ function onHookClick(msg, phys, overDesktop) {
   return false;
 }
 
+// The update item changes with the check: "Check for updates…", "Checking…", "Update to version X…",
+// "Downloading update… N%". A manual check always answers in a dialog; the automatic one stays quiet.
+function updateItem() {
+  const u = updater.state, fill = (k) => t(k).replace('{v}', u.version || '').replace('{p}', u.progress);
+  if (u.status === 'checking') return { label: fill('tray.updateChecking'), enabled: false };
+  if (u.status === 'downloading') return { label: fill('tray.updateDownloading'), enabled: false };
+  if (u.status === 'available') return { label: fill('tray.updateAvailable'), click: offerUpdate };
+  return { label: t('tray.update'), click: () => checkNow() };
+}
+
+async function checkNow() {
+  const u = await updater.check();
+  if (u.status === 'available') return offerUpdate();
+  const msg = u.status === 'latest' ? t('upd.latest').replace('{v}', app.getVersion()) : t('upd.failed');
+  dialog.showMessageBox({ type: u.status === 'latest' ? 'info' : 'warning', title: 'PetPeek', message: msg, buttons: [t('upd.ok')] });
+}
+
+async function offerUpdate() {
+  const u = updater.state;
+  const { response } = await dialog.showMessageBox({
+    type: 'info', title: 'PetPeek', message: t('upd.availableMsg').replace('{v}', u.version).replace('{cur}', app.getVersion()),
+    buttons: [updater.canInstall() ? t('upd.install') : t('upd.download'), t('upd.later')], defaultId: 0, cancelId: 1,
+  });
+  if (response === 0) updater.install();
+}
+
 function buildTray() {
-  tray.setToolTip(t('tray.tip'));
+  const u = updater.state;
+  tray.setToolTip(u.status === 'available' ? `${t('tray.tip')} – ${t('tray.updateAvailable').replace('{v}', u.version)}` : t('tray.tip'));
   tray.setContextMenu(Menu.buildFromTemplate([
     { label: t('tray.settings'), click: openSettings },
     { type: 'separator' },
@@ -168,6 +196,7 @@ function buildTray() {
     { label: t('tray.resetProps'), click: () => setConfig({ props: null }) },
     ...(desktop.overlay ? [] : [{ label: t('tray.wallpaper'), click: () => win.webContents.send('wallpaper', wallpaperInfo()) }]),
     { type: 'separator' },
+    updateItem(),
     { label: t('tray.quit'), click: () => app.quit() },
   ]));
 }
@@ -185,6 +214,7 @@ app.whenReady().then(() => {
   if (process.platform === 'darwin') icon = icon.resize({ width: 18, height: 18 });
   tray = new Tray(icon);
   buildTray();
+  updater.start(() => { if (tray && !tray.isDestroyed()) buildTray(); });
   tray.on('double-click', openSettings);
   if (process.argv.includes('--settings')) openSettings();
 });
