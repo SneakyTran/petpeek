@@ -280,14 +280,19 @@ const restingOn = (top, bot) => overlapX(top, bot) > 2 && Math.abs(top.y + top.h
 const POSES = {
   center: { g: [0, 0.25] }, up: { g: [0, -1] }, left: { g: [-1, 0] }, right: { g: [1, 0] },
   downleft: { g: [-0.72, 0.7] }, downright: { g: [0.72, 0.7] },
-  turnL: { g: [-1, 0.15], face: -13 }, turnR: { g: [1, 0.15], face: 13 }, wide: { g: [0, 0], scale: 1.07 },
+  turnL: { g: [-1, 0.15], face: -13 }, turnR: { g: [1, 0.15], face: 13 },
+  // head turned fully sideways: face pushed to the edge, far ear sticks out as a fin at eye level
+  fullL: { g: [-1, 0.1], face: -22 }, fullR: { g: [1, 0.1], face: 22 }, wide: { g: [0, 0], scale: 1.07 },
 };
-const IDLE_POSES = ['center', 'center', 'left', 'right', 'up', 'turnL', 'turnR', 'downleft', 'downright'];
+const IDLE_POSES = ['center', 'center', 'left', 'right', 'up', 'turnL', 'turnR', 'fullL', 'fullR', 'downleft', 'downright'];
 
 function poseToward(dx, dy, near) {
   if (Math.hypot(dx, dy) < near) return 'center';
   if (dy < 0 && Math.abs(dx) < -dy) return 'up';
-  if (Math.abs(dx) > Math.abs(dy) * 1.2) return dx < 0 ? (Math.random() < 0.4 ? 'turnL' : 'left') : (Math.random() < 0.4 ? 'turnR' : 'right');
+  if (Math.abs(dx) > Math.abs(dy) * 1.2) {
+    const roll = Math.random();
+    return dx < 0 ? (roll < 0.15 ? 'fullL' : roll < 0.45 ? 'turnL' : 'left') : (roll < 0.15 ? 'fullR' : roll < 0.45 ? 'turnR' : 'right');
+  }
   return dx < 0 ? 'downleft' : 'downright';
 }
 
@@ -496,11 +501,13 @@ function tiltHead(c, gx, gy, dt) {
 // Turn: the far ear tilts out about 30 degrees at the upper side (a proper ear, not a flat spike); the
 // near ear narrows and shows its back (inner colour fades). Dizzy: the ears droop out.
 // Weights are blended, so the rest pose (all weights 0) is unchanged.
-const EAR_KF = { up: [-3, 14, -10, 0.8, 1], far: [0, 6, -30, 1.05, 1.05], near: [3, 2, 6, 0.6, 1], droop: [-1, 8, -28, 0.95, 1] };
+// full: far ear on a fully turned head, down at eye level pointing straight out; hide: the near ear tucks away
+const EAR_KF = { up: [-3, 14, -10, 0.8, 1], far: [0, 6, -30, 1.05, 1.05], near: [3, 2, 6, 0.6, 1], droop: [-1, 8, -28, 0.95, 1],
+  full: [-6, 32, -72, 0.95, 0.95], hide: [4, 6, 0, 0.3, 0.3] };
 function tiltEars(c, gy, dt) {
   if (!c.earL) return;
   // a soft spring (slightly underdamped) so the ears settle with a small bounce instead of snapping
-  const w = c.earW, v = c.earV, target = [Math.max(0, -gy), Math.max(-1, Math.min(1, c.turn)), c.dizzy ? 1 : 0];
+  const w = c.earW, v = c.earV, target = [Math.max(0, -gy), Math.max(-1.7, Math.min(1.7, c.turn)), c.dizzy ? 1 : 0];
   const h = Math.min(dt, 0.05);
   for (let j = 0; j < 3; j++) {
     v[j] += (120 * (target[j] - w[j]) - 13 * v[j]) * h;
@@ -508,8 +515,10 @@ function tiltEars(c, gy, dt) {
   }
   const [up, turn, droop] = w, ky = c.head ? 0.6 : 1; // kitten ears are short: slide them less
   [c.earL, c.earR].forEach((e, i) => {
-    const side = i ? 1 : -1, far = (i ? -turn : turn) > 0 ? Math.abs(turn) : 0, near = far ? 0 : Math.abs(turn);
-    const q = { up: up * (1 - Math.abs(turn)), far, near, droop };
+    // past a normal turn (|turn| > 1, the fullL/fullR poses) the ears blend into the full-turn keyframes
+    const side = i ? 1 : -1, t = Math.min(1, Math.abs(turn)), whole = Math.max(0, Math.min(1, (Math.abs(turn) - 1) / 0.7));
+    const isFar = (i ? -turn : turn) > 0, far = isFar ? t : 0, near = isFar ? 0 : t;
+    const q = { up: up * (1 - t), far: far * (1 - whole), near: near * (1 - whole), droop, full: isFar ? whole : 0, hide: isFar ? 0 : whole };
     let dx = 0, dy = 0, r = 0, sx = 1, sy = 1;
     for (const key in EAR_KF) {
       const [x, y, rr, kx, kyy] = EAR_KF[key], a = q[key];
@@ -519,6 +528,7 @@ function tiltEars(c, gy, dt) {
     e.setAttribute('transform', `translate(${(-side * dx).toFixed(2)} ${(dy * ky).toFixed(2)}) rotate(${(-side * r).toFixed(2)} ${px} ${py}) `
       + `translate(${px} ${py}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-px} ${-py})`);
     if (c.earIn[i]) c.earIn[i].setAttribute('opacity', (1 - near).toFixed(2));
+    e.style.opacity = isFar ? '' : (1 - whole).toFixed(2);
   });
 }
 
