@@ -288,15 +288,19 @@ window.ASSETS = {
   // by pet.js around their base). The set's overlay (stripes, patches) is clipped into the body and
   // into each ear, so patches move with the ear they sit on. At rest it matches the one-piece head.
   const CAT_HEAD = {
+    // Ears are soft petals: convex curved outer edge, rounded tip, fur-coloured cap on the upper part
+    // with the light inner ear filling the lower part (curved, roughly horizontal split), and a deep rounded
+    // base that stays hidden behind the head in every pose (so no straight edge ever shows).
     big: { body: 'M5 42C8 36 16 22 28 13Q60 10 92 13C104 22 112 36 115 42C116 46 116 48 115 52C113 82 94 98 60 98C26 98 7 82 5 52C4 48 4 46 5 42Z',
-      ear: ['M5 4L28 13L33 34L29 54C25 60 19 60 14 58L5 46Z', 'M115 4L92 13L87 34L91 54C95 60 101 60 106 58L115 46Z'],
-      edge: ['M28 13L5 4C4 16 4 30 5 44L5 46L14 58', 'M92 13L115 4C116 16 116 30 115 44L115 46L106 58'],
-      inner: ['M8 9L22 14L8 32Z', 'M112 9L98 14L112 32Z'], pivot: [[16, 40], [104, 40]] },
+      ear: ['M5 46C2 34 2 18 5 9Q6 4 11 5C18 6 24 9 29 13L33 34L29 54C25 60 19 60 14 58Z', 'M115 46C118 34 118 18 115 9Q114 4 109 5C102 6 96 9 91 13L87 34L91 54C95 60 101 60 106 58Z'],
+      edge: ['M29 13C24 9 18 6 11 5Q6 4 5 9C2 18 2 34 5 46L14 58', 'M91 13C96 9 102 6 109 5Q114 4 115 9C118 18 118 34 115 46L106 58'],
+      inner: ['M7 40C5 32 5 24 7 18Q15 13 24 15Q28 16 30 18L31 34L28 46Z', 'M113 40C115 32 115 24 113 18Q105 13 96 15Q92 16 90 18L89 34L92 46Z'], pivot: [[16, 40], [104, 40]] },
     small: { body: 'M8 32C10 28 20 22 32 19Q60 15 88 19C100 22 110 28 112 32C116 44 116 70 108 84C100 96 80 98 60 98C40 98 20 96 12 84C4 70 4 44 8 32Z',
-      ear: ['M12 22L16 11L33 19L34 34L30 46C26 50 20 50 14 46L7 36Z', 'M108 22L104 11L87 19L86 34L90 46C94 50 100 50 106 46L113 36Z'],
-      edge: ['M32 19L16 11L12 22C10 26 9 29 8 32L7 36L14 46', 'M88 19L104 11L108 22C110 26 111 29 112 32L113 36L106 46'],
-      inner: ['M17 15L26 19L16 24Z', 'M103 15L94 19L104 24Z'], pivot: [[19, 34], [101, 34]] },
+      ear: ['M7 36C8 26 11 17 14 13Q16 10 19 11C24 13 29 16 33 19L34 34L30 46C26 50 20 50 14 46Z', 'M113 36C112 26 109 17 106 13Q104 10 101 11C96 13 91 16 87 19L86 34L90 46C94 50 100 50 106 46Z'],
+      edge: ['M33 19C29 16 24 13 19 11Q16 10 14 13C11 17 8 26 7 36L14 46', 'M87 19C91 16 96 13 101 11Q104 10 106 13C109 17 112 26 113 36L106 46'],
+      inner: ['M9 34C9 27 10 21 12 18Q17 14 24 16Q29 17 32 20L32 33L28 44Z', 'M111 34C111 27 110 21 108 18Q103 14 96 16Q91 17 88 20L88 33L92 44Z'], pivot: [[19, 34], [101, 34]] },
   };
+
   // Ears sit behind the head, so a folded ear hides its base and only the tip shows.
   const catHead = (s, id, small) => {
     const h = CAT_HEAD[small ? 'small' : 'big'], over = (small ? s.smallhead : s.bighead) || '';
