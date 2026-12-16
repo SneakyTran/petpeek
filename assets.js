@@ -301,7 +301,7 @@ window.ASSETS = {
     const clip = (cid, d) => `<clipPath id="${cid}"><path d="${d}"/></clipPath>`;
     const edge = s.stroke ? (i) => `<path d="${h.edge[i]}" fill="none" stroke="${s.stroke}" stroke-width="2.5" stroke-linejoin="round"/>` : () => '';
     const ear = (i) => `<g class="${i ? 'earR' : 'earL'}" data-px="${h.pivot[i][0]}" data-py="${h.pivot[i][1]}"><path d="${h.ear[i]}" fill="${s.fur}"/>`
-      + (over ? `<g clip-path="url(#${id}-e${i})">${over}</g>` : '') + `<path d="${h.inner[i]}" fill="${s.ear}"/>${edge(i)}</g>`;
+      + (over ? `<g clip-path="url(#${id}-e${i})">${over}</g>` : '') + `<path class="ein" d="${h.inner[i]}" fill="${s.ear}"/>${edge(i)}</g>`;
     return `<defs>${clip(id + '-b', h.body)}${clip(id + '-e0', h.ear[0])}${clip(id + '-e1', h.ear[1])}</defs>`
       + ear(0) + ear(1) + `<path d="${h.body}" fill="${s.fur}"${st(s)}/>` + (over ? `<g clip-path="url(#${id}-b)">${over}</g>` : '');
   };

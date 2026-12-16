@@ -119,7 +119,7 @@ function makeCats() {
       pose: 'center', poseUntil: 0, script: [], scriptT: 0, onHead: 0, closeAt: now + rnd(15, 30),
       el, stars, rotEl: el.querySelector('.rot'), sqEl: el.querySelector('.sq'), pl: el.querySelector('.pl'), pr: el.querySelector('.pr'),
       eyes: el.querySelector('.eyes'), dz: el.querySelector('.dz'), lidEl: el.querySelector('.lid'), face: el.querySelector('.face'), arcs: el.querySelector('.arcs'),
-      earL: el.querySelector('.earL'), earR: el.querySelector('.earR'), earA: [0, 0], turn: 0, headEl: el.querySelector('.head'), tilt: 0,
+      earL: el.querySelector('.earL'), earR: el.querySelector('.earR'), earW: [0, 0, 0], earIn: [...el.querySelectorAll('.ein')], turn: 0, headEl: el.querySelector('.head'), tilt: 0,
     });
   });
 }
@@ -342,7 +342,9 @@ function bigCat(c, now, dt) {
   c.faceS = (c.faceS || 1) + ((p.scale || 1) - (c.faceS || 1)) * k;
   // a turned face is also squeezed sideways, like features on a sphere seen at an angle
   c.turn = c.faceX / 13;
-  c.face.setAttribute('transform', `translate(${(60 + c.faceX).toFixed(2)} 62) scale(${(c.faceS * (1 - 0.12 * Math.abs(c.turn))).toFixed(3)} ${c.faceS.toFixed(3)}) translate(-60 -62)`);
+  // looking up lifts the face toward the top of the head, like the reference
+  c.faceY = (c.faceY || 0) + (-8 * Math.max(0, -c.gaze[1]) - (c.faceY || 0)) * k;
+  c.face.setAttribute('transform', `translate(${(60 + c.faceX).toFixed(2)} ${(62 + c.faceY).toFixed(2)}) scale(${(c.faceS * (1 - 0.12 * Math.abs(c.turn))).toFixed(3)} ${c.faceS.toFixed(3)}) translate(-60 -62)`);
 
   // quick blink (1 frame shut, 0.13 s hold), and now and then a contented 1.4 s close
   if (c.blinkT < 0 && !c.script.length) {
@@ -464,7 +466,7 @@ function behave(c, now, dt) {
   if (c.head) {
     // kittens turn their face a little toward where they look
     c.turn = gx * 0.5;
-    c.face.setAttribute('transform', `translate(${(60 + gx * 4).toFixed(2)} 58) scale(${(1 - 0.1 * Math.abs(c.turn)).toFixed(3)} 1) translate(-60 -58)`);
+    c.face.setAttribute('transform', `translate(${(60 + gx * 4).toFixed(2)} ${(58 - 5 * Math.max(0, -gy)).toFixed(2)}) scale(${(1 - 0.1 * Math.abs(c.turn)).toFixed(3)} 1) translate(-60 -58)`);
   }
   tiltEars(c, gy, dt);
   tiltHead(c, gx, gy, dt);
@@ -479,16 +481,31 @@ function tiltHead(c, gx, gy, dt) {
   c.headEl.setAttribute('transform', `rotate(${c.tilt.toFixed(2)} 60 ${c.head ? 84 : 92})`);
 }
 
-// Ears tilt like a 3D head: turning to one side folds the far ear down and out, looking up
-// spreads both ears sideways, and a dizzy cat lets them droop.
+// Ear keyframes for the LEFT ear (the right ear is mirrored), in big-head units, matched to the
+// reference video: [dx, dy, rotate, scaleX, scaleY] about the ear's base pivot. Looking up slides both
+// ears down the sides of the head (pointing up and out, slightly bigger); on a turn the far ear swings
+// out to the side at eye level and the near ear narrows and shows its back (inner colour fades);
+// a dizzy cat lets them droop. Weights are blended, so the rest pose (all weights 0) is unchanged.
+const EAR_KF = { up: [-9, 13, -14, 1.2, 1.2], far: [-8, 22, -64, 1.2, 1.2], near: [3, 2, 6, 0.6, 1], droop: [-4, 12, -38, 1, 1] };
 function tiltEars(c, gy, dt) {
   if (!c.earL) return;
-  const up = Math.max(0, -gy) * 32, droop = c.dizzy ? 28 : 0;
-  const target = [-(up + droop + Math.max(0, c.turn) * 55), up + droop + Math.max(0, -c.turn) * 55];
-  const k = Math.min(1, dt * 14);
+  const k = Math.min(1, dt * 14), w = c.earW;
+  w[0] += (Math.max(0, -gy) - w[0]) * k;
+  w[1] += (Math.max(-1, Math.min(1, c.turn)) - w[1]) * k;
+  w[2] += ((c.dizzy ? 1 : 0) - w[2]) * k;
+  const [up, turn, droop] = w, ky = c.head ? 0.6 : 1; // kitten ears are short: slide them less
   [c.earL, c.earR].forEach((e, i) => {
-    c.earA[i] += (target[i] - c.earA[i]) * k;
-    e.setAttribute('transform', `rotate(${c.earA[i].toFixed(2)} ${e.dataset.px} ${e.dataset.py})`);
+    const side = i ? 1 : -1, far = (i ? -turn : turn) > 0 ? Math.abs(turn) : 0, near = far ? 0 : Math.abs(turn);
+    const q = { up: up * (1 - Math.abs(turn)), far, near, droop };
+    let dx = 0, dy = 0, r = 0, sx = 1, sy = 1;
+    for (const key in EAR_KF) {
+      const [x, y, rr, kx, kyy] = EAR_KF[key], a = q[key];
+      dx += x * a; dy += y * a; r += rr * a; sx *= 1 + (kx - 1) * a; sy *= 1 + (kyy - 1) * a;
+    }
+    const px = e.dataset.px, py = e.dataset.py;
+    e.setAttribute('transform', `translate(${(-side * dx).toFixed(2)} ${(dy * ky).toFixed(2)}) rotate(${(-side * r).toFixed(2)} ${px} ${py}) `
+      + `translate(${px} ${py}) scale(${sx.toFixed(3)} ${sy.toFixed(3)}) translate(${-px} ${-py})`);
+    if (c.earIn[i]) c.earIn[i].setAttribute('opacity', (1 - near).toFixed(2));
   });
 }
 
