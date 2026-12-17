@@ -72,8 +72,11 @@
         "LSUIElement": true
       },
       "artifactName": "PetPeek-mac-${arch}.${ext}",
-      "identity": null,
-      "minimumSystemVersion": "11.0"
+      "minimumSystemVersion": "11.0",
+      "hardenedRuntime": true,
+      "gatekeeperAssess": false,
+      "entitlements": "build/entitlements.mac.plist",
+      "entitlementsInherit": "build/entitlements.mac.plist"
     },
     "publish": [
       {

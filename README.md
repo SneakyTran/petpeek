@@ -116,10 +116,10 @@ Settings are saved in `config.json` in the app's data folder: `%APPDATA%\PetPeek
 
 Other files and release notes are on the [releases page](https://github.com/SneakyTran/petpeek/releases/latest).
 
-The builds are not code-signed yet, so the first launch needs one extra click:
+The Windows builds are not code-signed yet, so the first launch needs one extra click:
 
 - **Windows:** SmartScreen may say *Windows protected your PC*. Click **More info → Run anyway**.
-- **macOS:** right-click the app and choose **Open** (on macOS 15+: try to open it once, then **System Settings → Privacy & Security → Open Anyway**), or run `xattr -dr com.apple.quarantine /Applications/PetPeek.app`. PetPeek lives in the menu bar and has no Dock icon.
+- **macOS:** the app is signed and notarized by Apple, so it opens normally. PetPeek lives in the menu bar and has no Dock icon.
 
 **Run from source** (needs [Node.js](https://nodejs.org/) 18+):
 
